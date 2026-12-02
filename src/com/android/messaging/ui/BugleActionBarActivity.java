@@ -79,6 +79,8 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
             getWindow().setNavigationBarContrastEnforced(false);
         }
         final boolean light = getResources().getBoolean(R.bool.expressive_light_status_bar);
+        // Install the decor before PhoneWindow accesses its insets controller.
+        final View decor = getWindow().getDecorView();
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             final android.view.WindowInsetsController controller = getWindow().getInsetsController();
             if (controller != null) {
@@ -87,7 +89,6 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
                 controller.setSystemBarsAppearance(light ? flags : 0, flags);
             }
         } else {
-            final View decor = getWindow().getDecorView();
             final int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
                     | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
             decor.setSystemUiVisibility((decor.getSystemUiVisibility() & ~flags)
