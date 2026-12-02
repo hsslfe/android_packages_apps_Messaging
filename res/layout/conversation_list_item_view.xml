@@ -157,7 +157,8 @@
                     android:visibility="gone" />
                 <TextView
                     android:id="@+id/conversation_snippet"
-                    android:maxLines="2"
+                    android:singleLine="true"
+                    android:lines="1"
                     style="@style/ConversationListItemViewTextStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -165,6 +166,8 @@
                     android:ellipsize="end" />
                 <TextView
                     android:id="@+id/conversation_timestamp"
+                    android:singleLine="true"
+                    android:ellipsize="end"
                     style="@style/ConversationListItemViewTextStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
