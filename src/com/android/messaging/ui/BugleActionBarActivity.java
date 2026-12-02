@@ -273,6 +273,7 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
         private CharSequence mTitle;
         private CharSequence mSubtitle;
         private View mCustomView;
+        private android.graphics.drawable.Drawable mOriginalOverflow;
         private final Callback mCallback;
 
         public CustomActionMode(final Callback callback) {
@@ -311,6 +312,11 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
 
         @Override
         public void finish() {
+            final androidx.appcompat.widget.Toolbar toolbar =
+                    findViewById(androidx.appcompat.R.id.action_bar);
+            if (toolbar != null && mOriginalOverflow != null) {
+                toolbar.setOverflowIcon(mOriginalOverflow);
+            }
             mActionMode = null;
             mCallback.onDestroyActionMode(this);
             supportInvalidateOptionsMenu();
@@ -348,7 +354,13 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
 
         public void updateActionBar(final ActionBar actionBar) {
             actionBar.setDisplayOptions(ActionBar.DISPLAY_HOME_AS_UP);
-            actionBar.setTitle(mTitle);
+            if (!android.text.TextUtils.isEmpty(mTitle)) {
+                final android.text.SpannableString title = new android.text.SpannableString(mTitle);
+                title.setSpan(new android.text.style.ForegroundColorSpan(
+                        getColor(R.color.expressive_heading)), 0, title.length(),
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                actionBar.setTitle(title);
+            }
             actionBar.setDisplayShowTitleEnabled(!android.text.TextUtils.isEmpty(mTitle));
             actionBar.setDisplayShowCustomEnabled(false);
             if (mActionBarMenu != null) {
@@ -360,11 +372,13 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
             actionBar.setHomeAsUpIndicator(R.drawable.expressive_close);
             final androidx.appcompat.widget.Toolbar toolbar =
                     findViewById(androidx.appcompat.R.id.action_bar);
-            if (toolbar != null) {
-                toolbar.setTitleTextColor(getColor(R.color.expressive_heading));
-                if (toolbar.getOverflowIcon() != null) {
-                    toolbar.getOverflowIcon().mutate().setTint(getColor(R.color.expressive_heading));
-                }
+            if (toolbar != null && mOriginalOverflow == null && toolbar.getOverflowIcon() != null
+                    && toolbar.getOverflowIcon().getConstantState() != null) {
+                mOriginalOverflow = toolbar.getOverflowIcon();
+                final android.graphics.drawable.Drawable icon = mOriginalOverflow.getConstantState()
+                        .newDrawable(getResources()).mutate();
+                icon.setTint(getColor(R.color.expressive_heading));
+                toolbar.setOverflowIcon(icon);
             }
             actionBar.show();
         }
