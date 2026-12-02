@@ -76,7 +76,10 @@ abstract class MediaChooser extends BasePagerViewHolder
         }
         if (mTabButton != null) {
             mTabButton.setSelected(selected);
-            mTabButton.setAlpha(selected ? 1 : 0.5f);
+            mTabButton.setAlpha(1f);
+            mTabButton.setColorFilter(mTabButton.getContext().getColor(selected
+                    ? R.color.expressive_art_icon : R.color.expressive_secondary),
+                    android.graphics.PorterDuff.Mode.SRC_IN);
         }
     }
 

@@ -20,6 +20,10 @@
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
+    android:forceDarkAllowed="false"
+    android:background="@drawable/expressive_secondary_row"
+    android:minHeight="72dp"
+    android:gravity="center_vertical"
     android:padding="@dimen/blocked_participant_list_item_view_padding">
     <com.android.messaging.ui.ContactIconView
         android:id="@+id/contact_icon"
@@ -30,7 +34,8 @@
         android:layout_gravity="center_vertical"/>
     <TextView
         android:id="@+id/name"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
+        android:layout_weight="1"
         android:layout_height="wrap_content"
         android:singleLine="true"
         android:maxLines="1"
@@ -40,12 +45,12 @@
         android:padding="@dimen/blocked_participant_list_item_view_padding"/>
     <TextView
         android:id="@+id/tap_to_unblock"
-        android:layout_width="fill_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:singleLine="true"
         android:textColor="@color/unblock_item_text_color"
         android:text="@string/tap_to_unblock_message"
         android:layout_gravity="center_vertical"
-        android:gravity="right"
+        android:gravity="end"
         android:padding="@dimen/blocked_participant_list_item_view_padding"/>
 </com.android.messaging.ui.BlockedParticipantListItemView>

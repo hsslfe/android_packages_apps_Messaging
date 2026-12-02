@@ -157,7 +157,7 @@
             android:label="@string/blocked_contacts_title"
             android:parentActivityName="com.android.messaging.ui.conversationlist.ConversationListActivity"
             android:screenOrientation="user"
-            android:theme="@style/BugleTheme" />
+            android:theme="@style/ExpressiveMessagingHomeTheme" />
 
         <!-- Full-screen photo viewer -->
         <activity
@@ -234,7 +234,7 @@
             android:label="@string/people_and_options_activity_title"
             android:parentActivityName="com.android.messaging.ui.conversation.ConversationActivity"
             android:screenOrientation="user"
-            android:theme="@style/BugleTheme" />
+            android:theme="@style/ExpressiveMessagingHomeTheme" />
 
         <!-- License -->
         <activity
@@ -273,7 +273,7 @@
             android:label="@string/vcard_detail_activity_title"
             android:parentActivityName="com.android.messaging.ui.conversation.ConversationActivity"
             android:screenOrientation="user"
-            android:theme="@style/BugleTheme" />
+            android:theme="@style/ExpressiveMessagingHomeTheme" />
 
         <!-- Attachment chooser -->
         <activity
@@ -282,7 +282,7 @@
             android:label="@string/attachment_chooser_activity_title"
             android:parentActivityName="com.android.messaging.ui.conversation.ConversationActivity"
             android:screenOrientation="user"
-            android:theme="@style/BugleTheme" />
+            android:theme="@style/ExpressiveMessagingHomeTheme" />
 
         <provider
             android:name=".datamodel.MessagingContentProvider"

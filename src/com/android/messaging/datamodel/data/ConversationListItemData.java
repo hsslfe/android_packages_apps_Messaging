@@ -44,6 +44,7 @@ public class ConversationListItemData {
     private String mName;
     private String mIcon;
     private boolean mIsRead;
+    private int mUnreadCount;
     private long mTimestamp;
     private String mSnippetText;
     private Uri mPreviewUri;
@@ -81,6 +82,9 @@ public class ConversationListItemData {
         mSnippetText = cursor.getString(INDEX_SNIPPET_TEXT);
         mTimestamp = cursor.getLong(INDEX_SORT_TIMESTAMP);
         mIsRead = cursor.getInt(INDEX_READ) == 1;
+        final int unreadColumn = cursor.getColumnIndex("expressive_unread_count");
+        mUnreadCount = unreadColumn < 0 ? 0 : cursor.getInt(unreadColumn);
+        if (mUnreadCount > 0) mIsRead = false;
         final String previewUriString = cursor.getString(INDEX_PREVIEW_URI);
         mPreviewUri = TextUtils.isEmpty(previewUriString) ? null : Uri.parse(previewUriString);
         mPreviewContentType = cursor.getString(INDEX_PREVIEW_CONTENT_TYPE);
@@ -128,6 +132,8 @@ public class ConversationListItemData {
     public String getIcon() {
         return mIcon;
     }
+
+    public int getUnreadCount() { return mUnreadCount; }
 
     public boolean getIsRead() {
         return mIsRead;
@@ -413,6 +419,17 @@ public class ConversationListItemData {
         ConversationListViewColumns.SNIPPET_SENDER_DISPLAY_DESTINATION,
         ConversationListViewColumns.IS_ENTERPRISE,
     };
+
+    public static String[] getListProjection() {
+        final String[] projection = java.util.Arrays.copyOf(PROJECTION, PROJECTION.length + 1);
+        projection[PROJECTION.length] = "(SELECT COUNT(*) FROM " + DatabaseHelper.MESSAGES_TABLE
+                + " AS unread WHERE unread." + MessageColumns.CONVERSATION_ID + "="
+                + CONVERSATION_LIST_VIEW + "." + ConversationListViewColumns._ID
+                + " AND unread." + MessageColumns.READ + "=0 AND unread."
+                + MessageColumns.STATUS + ">=" + MessageData.BUGLE_STATUS_FIRST_INCOMING
+                + ") AS expressive_unread_count";
+        return projection;
+    }
 
     private static final int INDEX_ID = 0;
     private static final int INDEX_CONVERSATION_NAME = 1;

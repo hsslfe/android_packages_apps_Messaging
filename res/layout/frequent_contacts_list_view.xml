@@ -24,10 +24,13 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:paddingTop="8dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:listSelector="@android:color/transparent"
         android:paddingBottom="8dp"
         android:clipToPadding="false"
-        android:divider="@null"
-        android:dividerHeight="0px"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="6dp"
         android:fastScrollEnabled="true" />
 
     <include

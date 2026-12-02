@@ -18,9 +18,10 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="horizontal"
     android:layout_width="match_parent"
-    android:layout_height="56dp"
+    android:layout_height="64dp"
     android:gravity="center_vertical"
-    android:background="?android:attr/selectableItemBackground"
+    android:background="@drawable/expressive_secondary_row"
+    android:forceDarkAllowed="false"
     android:clickable="true"
     style="@style/PeopleAndOptionsItemStyle">
 

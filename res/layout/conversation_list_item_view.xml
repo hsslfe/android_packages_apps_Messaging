@@ -19,7 +19,11 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:forceDarkAllowed="false"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="6dp">
 
     <!-- The background displayed when the conversation is swiped sideways -->
     <LinearLayout
@@ -29,7 +33,7 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical|start"
         android:baselineAligned="false"
-        android:background="@drawable/swipe_shadow"
+        android:background="@drawable/expressive_archive_swipe_card"
         android:visibility="gone"
         android:padding="@dimen/conversation_list_item_view_padding">
         <ImageView
@@ -64,7 +68,7 @@
             android:orientation="horizontal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?android:attr/selectableItemBackground"
+            android:background="@drawable/expressive_card"
             android:clipToPadding="false"
             android:duplicateParentState="true"
             android:padding="@dimen/conversation_list_item_view_padding"
@@ -153,6 +157,8 @@
                     android:visibility="gone" />
                 <TextView
                     android:id="@+id/conversation_snippet"
+                    android:singleLine="true"
+                    android:lines="1"
                     style="@style/ConversationListItemViewTextStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -160,6 +166,8 @@
                     android:ellipsize="end" />
                 <TextView
                     android:id="@+id/conversation_timestamp"
+                    android:singleLine="true"
+                    android:ellipsize="end"
                     style="@style/ConversationListItemViewTextStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
@@ -189,6 +197,24 @@
                     android:visibility="gone"
                     android:background="@android:color/transparent" />
             </FrameLayout>
+            <LinearLayout
+                android:id="@+id/expressive_unread_indicator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="8dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:visibility="gone"
+                android:importantForAccessibility="no">
+                <View android:layout_width="8dp" android:layout_height="8dp"
+                    android:background="@drawable/expressive_unread_dot"/>
+                <TextView android:id="@+id/expressive_unread_count"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp" android:textSize="12sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/lineage_accent"/>
+            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 </com.android.messaging.ui.conversationlist.ConversationListItemView>

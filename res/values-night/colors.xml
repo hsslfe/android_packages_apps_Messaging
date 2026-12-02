@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="conversation_list_item_read">#CBC8D0</color>
+    <color name="conversation_list_item_unread">#F5F2FA</color>
+    <color name="conversation_list_name">#F5F2FA</color>
+    <color name="conversation_list_details">#CBC8D0</color>
+    <color name="list_empty_text">#CBC8D0</color>
+    <color name="compose_send_text_color">#F5F2FA</color>
+    <color name="action_bar_background_color">#000000</color>
+    <color name="action_bar_background_color_dark">#000000</color>
+    <color name="message_bubble_color_outgoing">@android:color/system_accent2_700</color>
+    <color name="message_text_color_outgoing">@android:color/system_accent2_50</color>
+    <color name="timestamp_text_outgoing">@android:color/system_neutral2_200</color>
+    <color name="message_failed_timestamp_text">#FFB4AB</color>
+</resources>

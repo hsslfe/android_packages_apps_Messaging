@@ -53,6 +53,10 @@ public class CustomHeaderViewPager extends LinearLayout {
         mDefaultTabStripSize = context.getResources().getDimensionPixelSize(tv.resourceId);
     }
 
+    public void setExpressiveTabs(final boolean enabled) {
+        mTabstrip.setExpressiveTabs(enabled);
+    }
+
     public void setCurrentItem(final int position) {
         mViewPager.setCurrentItem(position);
     }

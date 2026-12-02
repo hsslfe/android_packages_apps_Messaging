@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/expressive_ripple">
+    <item><shape><solid android:color="@color/expressive_highlight" /><corners android:radius="24dp" /></shape></item>
+</ripple>

@@ -90,6 +90,10 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     private ExtendedFloatingActionButton mStartNewConversationButton;
     private ListEmptyView mEmptyListMessageView;
     private ConversationListAdapter mAdapter;
+    private View mEmptyState;
+    private View mEmptyIntro;
+    private boolean mSearchMode;
+    private RecyclerView.Adapter<RecyclerView.ViewHolder> mIntroAdapter;
 
     // Saved Instance State Data - only for temporal data which is nice to maintain but not
     // critical for correctness.
@@ -138,7 +142,7 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     }
 
     public void setScrolledToNewestConversationIfNeeded() {
-        if (!mArchiveMode
+        if (mRecyclerView != null && mHost != null && !mSearchMode && !mArchiveMode
                 && !mForwardMessageMode
                 && isScrolledToFirstConversation()
                 && mHost.hasWindowFocus()) {
@@ -149,7 +153,8 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     private boolean isScrolledToFirstConversation() {
         int firstItemPosition = ((LinearLayoutManager) mRecyclerView.getLayoutManager())
                 .findFirstCompletelyVisibleItemPosition();
-        return firstItemPosition == 0;
+        return firstItemPosition == 0 || (!mArchiveMode && !mForwardMessageMode
+                && firstItemPosition == 1);
     }
 
     /**
@@ -172,7 +177,37 @@ public class ConversationListFragment extends Fragment implements ConversationLi
                 container, false);
         mRecyclerView = rootView.findViewById(android.R.id.list);
         mEmptyListMessageView = rootView.findViewById(R.id.no_conversations_view);
-        mEmptyListMessageView.setImageHint(R.drawable.ic_oobe_conv_list);
+        mEmptyState = rootView.findViewById(R.id.expressive_empty_state);
+        mEmptyIntro = rootView.findViewById(R.id.expressive_empty_intro);
+        final boolean mainList = !mArchiveMode && !mForwardMessageMode;
+        mEmptyIntro.setVisibility(mainList ? View.VISIBLE : View.GONE);
+        bindSearchPill(mEmptyIntro);
+        mEmptyListMessageView.setImageHint(mArchiveMode ? R.drawable.expressive_archive_illustration
+                : mainList ? R.drawable.expressive_message_illustration : R.drawable.ic_oobe_conv_list);
+        if (mArchiveMode) {
+            final float density = getResources().getDisplayMetrics().density;
+            final int inset = Math.round(24 * density);
+            final int padding = Math.round(20 * density);
+            mEmptyState.setPadding(0, 0, 0, 0);
+            mRecyclerView.setPadding(mRecyclerView.getPaddingLeft(), mRecyclerView.getPaddingTop(),
+                    mRecyclerView.getPaddingRight(), Math.round(12 * density));
+            final android.widget.FrameLayout.LayoutParams cardParams =
+                    (android.widget.FrameLayout.LayoutParams) mEmptyListMessageView.getLayoutParams();
+            cardParams.setMargins(inset, 0, inset, 0);
+            mEmptyListMessageView.setLayoutParams(cardParams);
+            mEmptyListMessageView.setBackgroundResource(R.drawable.expressive_archive_empty_card);
+            mEmptyListMessageView.setPadding(padding, padding, padding, padding);
+            final android.widget.TextView hint =
+                    mEmptyListMessageView.findViewById(R.id.empty_text_hint);
+            hint.setTextColor(requireContext().getColor(R.color.expressive_heading));
+            hint.setTextSize(16);
+            final android.widget.LinearLayout.LayoutParams hintParams =
+                    (android.widget.LinearLayout.LayoutParams) hint.getLayoutParams();
+            hintParams.setMarginStart(0);
+            hintParams.setMarginEnd(0);
+            hintParams.topMargin = Math.round(12 * density);
+            hint.setLayoutParams(hintParams);
+        }
         // The default behavior for default layout param generation by LinearLayoutManager is to
         // provide width and height of WRAP_CONTENT, but this is not desirable for
         // ConversationListFragment; the view in each row should be a width of MATCH_PARENT so that
@@ -187,7 +222,38 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         };
         mRecyclerView.setLayoutManager(manager);
         mRecyclerView.setHasFixedSize(true);
-        mRecyclerView.setAdapter(mAdapter);
+        if (mainList) {
+            // Keep the intro in the scrolling content, not in the pinned action bar.
+            final RecyclerView.Adapter<RecyclerView.ViewHolder> intro =
+                    new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+                @Override
+                public long getItemId(int position) { return 0L; }
+                @Override
+                public int getItemCount() { return mSearchMode ? 0 : 1; }
+                @NonNull
+                @Override
+                public RecyclerView.ViewHolder onCreateViewHolder(
+                        @NonNull ViewGroup parent, int viewType) {
+                    final View header = LayoutInflater.from(parent.getContext())
+                            .inflate(R.layout.expressive_intro, parent, false);
+                    bindSearchPill(header);
+                    return new RecyclerView.ViewHolder(header) {};
+                }
+                @Override
+                public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder,
+                        int position) {}
+            };
+            mIntroAdapter = intro;
+            intro.setHasStableIds(true);
+            final androidx.recyclerview.widget.ConcatAdapter.Config config =
+                    new androidx.recyclerview.widget.ConcatAdapter.Config.Builder()
+                            .setStableIdMode(androidx.recyclerview.widget.ConcatAdapter.Config
+                                    .StableIdMode.ISOLATED_STABLE_IDS).build();
+            mRecyclerView.setAdapter(new androidx.recyclerview.widget.ConcatAdapter(
+                    config, intro, mAdapter));
+        } else {
+            mRecyclerView.setAdapter(mAdapter);
+        }
         mRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             int mCurrentState = AbsListView.OnScrollListener.SCROLL_STATE_IDLE;
 
@@ -199,6 +265,7 @@ public class ConversationListFragment extends Fragment implements ConversationLi
                     ImeUtil.get().hideImeKeyboard(getActivity(), mRecyclerView);
                 }
 
+                updateCollapsedSearch();
                 if (isScrolledToFirstConversation()) {
                     setScrolledToNewestConversationIfNeeded();
                 } else {
@@ -277,6 +344,52 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         }
     }
 
+    private final android.graphics.Rect mSearchPillBounds = new android.graphics.Rect();
+
+    private void updateCollapsedSearch() {
+        if (mSearchMode || mArchiveMode || mForwardMessageMode
+                || !(getActivity() instanceof ConversationListActivity)) return;
+        boolean hidden = false;
+        if (mRecyclerView != null && mRecyclerView.isShown() && mRecyclerView.getChildCount() > 0) {
+            final RecyclerView.ViewHolder header = mRecyclerView.findViewHolderForAdapterPosition(0);
+            final View pill = header == null ? null
+                    : header.itemView.findViewById(R.id.expressive_search_pill);
+            hidden = pill == null || !pill.isAttachedToWindow() || !pill.isShown()
+                    || !pill.getGlobalVisibleRect(mSearchPillBounds);
+        }
+        ((ConversationListActivity) getActivity()).setSearchPillHidden(hidden);
+    }
+
+    private void bindSearchPill(final View header) {
+        final View search = header.findViewById(R.id.expressive_search_pill);
+        search.setVisibility(!mArchiveMode && !mForwardMessageMode ? View.VISIBLE : View.GONE);
+        search.setOnClickListener(v -> {
+            if (getActivity() instanceof ConversationListActivity && mHost != null && !mHost.isSelectionMode()) {
+                ((ConversationListActivity) getActivity()).setSearchMode(true);
+            }
+        });
+    }
+
+    public boolean hasBlockedParticipants() {
+        return mBlockedAvailable;
+    }
+
+    public void setConversationSearch(final boolean active, final String query) {
+        if (mSearchMode != active) {
+            mSearchMode = active;
+            if (mIntroAdapter != null) {
+                mIntroAdapter.notifyDataSetChanged();
+            }
+            if (mEmptyState != null && mAdapter != null) {
+                updateEmptyListUi(mAdapter.getItemCount() == 0);
+            }
+            if (active) {
+                mListBinding.getData().setScrolledToNewestConversation(false);
+            }
+        }
+        mListBinding.getData().setSearchQuery(active ? query : "");
+    }
+
     @Override
     public void setBlockedParticipantsAvailable(final boolean blockedAvailable) {
         mBlockedAvailable = blockedAvailable;
@@ -349,9 +462,23 @@ public class ConversationListFragment extends Fragment implements ConversationLi
 
     // Show and hide empty list UI as needed with appropriate text based on view specifics
     private void updateEmptyListUi(final boolean isEmpty) {
+        mEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        mEmptyIntro.setVisibility(!mSearchMode && !mArchiveMode && !mForwardMessageMode
+                ? View.VISIBLE : View.GONE);
+        mRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        mRecyclerView.post(this::updateCollapsedSearch);
+        if (!mArchiveMode && !mForwardMessageMode) {
+            final android.widget.FrameLayout.LayoutParams lp =
+                    (android.widget.FrameLayout.LayoutParams) mStartNewConversationButton.getLayoutParams();
+            lp.gravity = android.view.Gravity.BOTTOM | (isEmpty
+                    ? android.view.Gravity.CENTER_HORIZONTAL : android.view.Gravity.END);
+            mStartNewConversationButton.setLayoutParams(lp);
+        }
         if (isEmpty) {
             int emptyListText;
-            if (!mListBinding.getData().getHasFirstSyncCompleted()) {
+            if (mSearchMode) {
+                emptyListText = R.string.expressive_search_no_results;
+            } else if (!mListBinding.getData().getHasFirstSyncCompleted()) {
                 emptyListText = R.string.conversation_list_first_sync_text;
             } else if (mArchiveMode) {
                 emptyListText = R.string.archived_conversation_list_empty_text;
@@ -360,7 +487,8 @@ public class ConversationListFragment extends Fragment implements ConversationLi
             }
             mEmptyListMessageView.setTextHint(emptyListText);
             mEmptyListMessageView.setVisibility(View.VISIBLE);
-            mEmptyListMessageView.setIsImageVisible(true);
+            mEmptyListMessageView.setIsImageVisible(!mSearchMode
+                    && (mArchiveMode || mForwardMessageMode));
             mEmptyListMessageView.setIsVerticallyCentered(true);
         } else {
             mEmptyListMessageView.setVisibility(View.GONE);
