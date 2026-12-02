@@ -390,6 +390,12 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         mSubjectTextView.setTextColor(color);
         mSubjectTextView.setTypeface(typeface, typefaceStyle);
 
+        final View unreadIndicator = findViewById(R.id.expressive_unread_indicator);
+        final TextView unreadCount = findViewById(R.id.expressive_unread_count);
+        final int count = mData.getUnreadCount();
+        unreadIndicator.setVisibility(!mData.getIsRead() && !isSelected ? VISIBLE : GONE);
+        unreadCount.setVisibility(count > 0 ? VISIBLE : GONE);
+        unreadCount.setText(count > 99 ? "99+" : String.valueOf(count));
         setSnippet();
         setConversationName();
         setSubject();

@@ -101,7 +101,7 @@ public class ConversationListData extends BindableData
                 case CONVERSATION_LIST_LOADER:
                     loader = new BoundCursorLoader(bindingId, mContext,
                             MessagingContentProvider.CONVERSATIONS_URI,
-                            ConversationListItemData.PROJECTION,
+                            ConversationListItemData.getListProjection(),
                             getConversationSelection(),
                             getConversationSelectionArgs(),
                             SORT_ORDER);

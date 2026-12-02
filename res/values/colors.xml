@@ -47,7 +47,7 @@
     <color name="message_info_text">#99ffffff</color>
     <color name="message_info_text_incoming_download_failed">#6a6a6a</color>
     <color name="message_download_failed_timestamp_text">#007fce</color>
-    <color name="message_failed_timestamp_text">#99ff0000</color>
+    <color name="message_failed_timestamp_text">#B3261E</color>
     <color name="message_action_status_text">#ffffffff</color>
     <color name="message_action_info_text">#99ffffff</color>
     <color name="message_action_timestamp_text">#ffffffff</color>
@@ -62,7 +62,7 @@
     <color name="conversation_edge_effect">#9d9d9d</color>
     <color name="compose_message_send_color">@color/lineage_accent</color>
     <color name="compose_message_send_color_pressed">#999999</color>
-    <color name="message_bubble_color_outgoing">@android:color/system_accent1_100</color>
+    <color name="message_bubble_color_outgoing">@android:color/system_accent2_100</color>
     <color name="message_error_bubble_color_incoming">#e2e2e2</color>
     <color name="message_audio_button_color_incoming">#ffffffff</color>
     <color name="message_bubble_color_selected">@android:color/system_accent3_300</color>

@@ -207,12 +207,12 @@
 
     <style name="AudioPickerHintText">
         <item name="android:textSize">@dimen/audio_picker_text_size</item>
-        <item name="android:textColor">@color/audio_picker_hint_text_color</item>
+        <item name="android:textColor">@color/expressive_secondary</item>
     </style>
 
     <style name="AudioPickerTimerText">
         <item name="android:textSize">@dimen/audio_picker_text_size</item>
-        <item name="android:textColor">@color/audio_picker_timer_text_color</item>
+        <item name="android:textColor">@color/expressive_heading</item>
     </style>
 
     <style name="AudioAttachmentTimerText">
@@ -228,7 +228,7 @@
 
     <style name="ContactPickerHintText">
         <item name="android:textSize">@dimen/contact_picker_text_size</item>
-        <item name="android:textColor">@color/contact_picker_hint_text_color</item>
+        <item name="android:textColor">@color/expressive_secondary</item>
     </style>
 
     <style name="VcardAttachmentSingleStyle">

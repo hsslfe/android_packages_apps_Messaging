@@ -343,6 +343,11 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
                     R.id.action_add_more_participants);
             final MenuItem confirmParticipantsItem = menu.findItem(
                     R.id.action_confirm_participants);
+            final boolean chipsOnly = mContactPickingMode == MODE_CHIPS_ONLY;
+            mRootView.setBackgroundColor(chipsOnly ? android.graphics.Color.TRANSPARENT
+                    : mRootView.getContext().getColor(R.color.window_background));
+            mCustomHeaderViewPager.animate().cancel();
+            mCustomHeaderViewPager.setAlpha(1f);
             switch (mContactPickingMode) {
                 case MODE_PICK_INITIAL_CONTACT:
                     addMoreParticipantsItem.setVisible(false);
@@ -354,21 +359,8 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
                     break;
 
                 case MODE_CHIPS_ONLY:
-                    if (animate) {
-                        if (mPendingExplodeView == null) {
-                            // The user didn't click on any contact item, so use the toolbar as
-                            // the view to "explode."
-                            mPendingExplodeView = mToolbar;
-                        }
-                        startExplodeTransitionForContactLists(false /* show */);
-
-                        ViewGroupItemVerticalExplodeAnimation.startAnimationForView(
-                                mCustomHeaderViewPager, mPendingExplodeView, mRootView,
-                                true /* snapshotView */, UiUtils.COMPOSE_TRANSITION_DURATION);
-                        showHideContactPagerWithAnimation(false /* show */);
-                    } else {
-                        mCustomHeaderViewPager.setVisibility(View.GONE);
-                    }
+                    mCustomHeaderViewPager.setVisibility(View.GONE);
+                    mPendingExplodeView = null;
 
                     addMoreParticipantsItem.setVisible(true);
                     confirmParticipantsItem.setVisible(false);
