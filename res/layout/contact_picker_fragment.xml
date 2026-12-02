@@ -29,7 +29,7 @@
         android:layout_width="match_parent"
         android:minHeight="?attr/actionBarSize"
         android:background="@color/window_background"
-        app:contentInsetStartWithNavigation="0"
+        app:contentInsetStartWithNavigation="0dp"
         android:paddingTop="4dp"
         android:paddingBottom="4dp"
         app:theme="@style/ExpressiveHomeToolbarOverlay">
