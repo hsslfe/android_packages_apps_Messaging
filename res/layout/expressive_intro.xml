@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:forceDarkAllowed="false"
+    android:paddingStart="24dp" android:paddingEnd="24dp"
+    android:paddingTop="24dp" android:paddingBottom="20dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/expressive_intro_line_one" android:textColor="@color/expressive_heading"
+                android:fontFamily="sans-serif-medium" android:textSize="28sp"
+                android:accessibilityHeading="true" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/expressive_intro_line_two" android:textColor="@color/lineage_accent"
+                android:fontFamily="sans-serif-medium" android:textSize="26sp" />
+        </LinearLayout>
+        <ImageView android:id="@+id/expressive_intro_art"
+            android:layout_width="60dp" android:layout_height="60dp"
+            android:layout_marginStart="10dp" android:importantForAccessibility="no"
+            android:contentDescription="@null" android:src="@drawable/expressive_message_illustration" />
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:text="@string/expressive_intro_summary"
+        android:textColor="@color/expressive_secondary" android:textSize="14sp" />
+</LinearLayout>
