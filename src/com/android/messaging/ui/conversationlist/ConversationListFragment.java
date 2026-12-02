@@ -142,7 +142,7 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     }
 
     public void setScrolledToNewestConversationIfNeeded() {
-        if (!mSearchMode && !mArchiveMode
+        if (mRecyclerView != null && mHost != null && !mSearchMode && !mArchiveMode
                 && !mForwardMessageMode
                 && isScrolledToFirstConversation()
                 && mHost.hasWindowFocus()) {
@@ -182,6 +182,7 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         final boolean mainList = !mArchiveMode && !mForwardMessageMode;
         mEmptyIntro.setVisibility(mainList ? View.VISIBLE : View.GONE);
         mEmptyIntro.findViewById(R.id.expressive_intro_art).setVisibility(View.GONE);
+        bindSearchPill(mEmptyIntro);
         mEmptyListMessageView.setImageHint(mainList
                 ? R.drawable.expressive_message_illustration : R.drawable.ic_oobe_conv_list);
         // The default behavior for default layout param generation by LinearLayoutManager is to
@@ -210,8 +211,10 @@ public class ConversationListFragment extends Fragment implements ConversationLi
                 @Override
                 public RecyclerView.ViewHolder onCreateViewHolder(
                         @NonNull ViewGroup parent, int viewType) {
-                    return new RecyclerView.ViewHolder(LayoutInflater.from(parent.getContext())
-                            .inflate(R.layout.expressive_intro, parent, false)) {};
+                    final View header = LayoutInflater.from(parent.getContext())
+                            .inflate(R.layout.expressive_intro, parent, false);
+                    bindSearchPill(header);
+                    return new RecyclerView.ViewHolder(header) {};
                 }
                 @Override
                 public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder,
@@ -315,6 +318,16 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         if (mListState != null && cursor != null && oldCursor == null) {
             mRecyclerView.getLayoutManager().onRestoreInstanceState(mListState);
         }
+    }
+
+    private void bindSearchPill(final View header) {
+        final View search = header.findViewById(R.id.expressive_search_pill);
+        search.setVisibility(!mArchiveMode && !mForwardMessageMode ? View.VISIBLE : View.GONE);
+        search.setOnClickListener(v -> {
+            if (getActivity() instanceof ConversationListActivity && mHost != null && !mHost.isSelectionMode()) {
+                ((ConversationListActivity) getActivity()).setSearchMode(true);
+            }
+        });
     }
 
     public boolean hasBlockedParticipants() {

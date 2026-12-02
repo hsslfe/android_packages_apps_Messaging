@@ -25,4 +25,12 @@
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="10dp" android:text="@string/expressive_intro_summary"
         android:textColor="@color/expressive_secondary" android:textSize="14sp" />
+    <TextView android:id="@+id/expressive_search_pill"
+        android:layout_width="match_parent" android:layout_height="52dp"
+        android:layout_marginTop="18dp" android:gravity="center_vertical"
+        android:paddingStart="18dp" android:paddingEnd="18dp"
+        android:drawableStart="@drawable/expressive_search" android:drawablePadding="16dp"
+        android:text="@string/expressive_search_hint" android:textSize="16sp"
+        android:textColor="@color/expressive_secondary" android:background="@drawable/expressive_card"
+        android:clickable="true" android:focusable="true"/>
 </LinearLayout>

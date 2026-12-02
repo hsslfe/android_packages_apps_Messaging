@@ -46,7 +46,7 @@ public class ConversationListActivity extends AbstractConversationListActivity {
     private LinearLayout mSearchBar;
     private EditText mSearchField;
 
-    private void setSearchMode(final boolean active) {
+    void setSearchMode(final boolean active) {
         if (mSearching == active) {
             return;
         }
@@ -222,6 +222,9 @@ public class ConversationListActivity extends AbstractConversationListActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull final MenuItem menuItem) {
+        if (isInConversationListSelectMode()) {
+            return super.onOptionsItemSelected(menuItem);
+        }
         int itemId = menuItem.getItemId();
         if (itemId == android.R.id.home) {
             onActionBarHome();
@@ -282,7 +285,7 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         super.onWindowFocusChanged(hasFocus);
         // When the screen is turned on, the last used activity gets resumed, but it gets
         // window focus only after the lock screen is unlocked.
-        if (hasFocus && mConversationListFragment != null) {
+        if (hasFocus && mConversationListFragment != null && mConversationListFragment.getView() != null) {
             mConversationListFragment.setScrolledToNewestConversationIfNeeded();
         }
     }
