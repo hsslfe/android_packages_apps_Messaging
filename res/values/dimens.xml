@@ -37,11 +37,11 @@
     <dimen name="conversation_list_empty_text_bottom_margin">30dp</dimen>
     <dimen name="blocked_participant_list_item_view_padding">16dp</dimen>
 
-    <dimen name="message_bubble_arrow_width">9dp</dimen>
+    <dimen name="message_bubble_arrow_width">6dp</dimen>
     <dimen name="message_text_bottom_padding">12dp</dimen>
     <dimen name="message_text_top_padding">10dp</dimen>
     <dimen name="message_text_left_right_padding">14dp</dimen>
-    <dimen name="message_padding_default">18dp</dimen>
+    <dimen name="message_padding_default">12dp</dimen>
     <dimen name="message_padding_same_author">2dp</dimen>
     <dimen name="message_metadata_top_padding">4dp</dimen>
 
