@@ -165,11 +165,23 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
         return mImeOpen;
     }
 
+    private void tintContextualMenu(final Menu menu) {
+        final int color = getColor(R.color.expressive_heading);
+        for (int i = 0; i < menu.size(); i++) {
+            final MenuItem item = menu.getItem(i);
+            if (item.getIcon() != null) {
+                androidx.core.view.MenuItemCompat.setIconTintList(item,
+                        android.content.res.ColorStateList.valueOf(color));
+            }
+        }
+    }
+
     @Override
     public boolean onCreateOptionsMenu(final Menu menu) {
         mActionBarMenu = menu;
         if (mActionMode != null &&
                 mActionMode.getCallback().onCreateActionMode(mActionMode, menu)) {
+            tintContextualMenu(menu);
             return true;
         }
         return false;
@@ -180,6 +192,7 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
         mActionBarMenu = menu;
         if (mActionMode != null &&
                 mActionMode.getCallback().onPrepareActionMode(mActionMode, menu)) {
+            tintContextualMenu(menu);
             return true;
         }
         return super.onPrepareOptionsMenu(menu);
@@ -335,12 +348,24 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
 
         public void updateActionBar(final ActionBar actionBar) {
             actionBar.setDisplayOptions(ActionBar.DISPLAY_HOME_AS_UP);
-            actionBar.setDisplayShowTitleEnabled(false);
+            actionBar.setTitle(mTitle);
+            actionBar.setDisplayShowTitleEnabled(!android.text.TextUtils.isEmpty(mTitle));
             actionBar.setDisplayShowCustomEnabled(false);
-            mActionMode.getCallback().onPrepareActionMode(mActionMode, mActionBarMenu);
+            if (mActionBarMenu != null) {
+                mCallback.onPrepareActionMode(this, mActionBarMenu);
+                tintContextualMenu(mActionBarMenu);
+            }
             actionBar.setBackgroundDrawable(new ColorDrawable(
-                    getResources().getColor(R.color.contextual_action_bar_background_color)));
-            actionBar.setHomeAsUpIndicator(R.drawable.ic_cancel_small_light);
+                    getColor(R.color.expressive_surface)));
+            actionBar.setHomeAsUpIndicator(R.drawable.expressive_close);
+            final androidx.appcompat.widget.Toolbar toolbar =
+                    findViewById(androidx.appcompat.R.id.action_bar);
+            if (toolbar != null) {
+                toolbar.setTitleTextColor(getColor(R.color.expressive_heading));
+                if (toolbar.getOverflowIcon() != null) {
+                    toolbar.getOverflowIcon().mutate().setTint(getColor(R.color.expressive_heading));
+                }
+            }
             actionBar.show();
         }
     }
