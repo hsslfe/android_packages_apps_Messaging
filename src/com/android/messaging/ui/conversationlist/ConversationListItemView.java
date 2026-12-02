@@ -432,8 +432,10 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
 
         final boolean isSelected = mHostInterface.isConversationSelected(mData.getConversationId());
         setSelected(isSelected);
-        mSwipeableContent.setBackgroundResource(isSelected || !mData.getIsRead()
-                ? R.drawable.expressive_unread_card : R.drawable.expressive_card);
+        mSwipeableContent.setBackgroundResource(isSelected
+                ? R.drawable.expressive_selected_conversation_card
+                : !mData.getIsRead() ? R.drawable.expressive_unread_card
+                : R.drawable.expressive_card);
         Uri iconUri = null;
         int contactIconVisibility = GONE;
         int checkmarkVisiblity = GONE;
