@@ -501,6 +501,9 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         mAudioAttachmentView.setOnLongClickListener(this);
         mAudioAttachmentView.setVisibility(audioPreviewVisiblity);
 
+        final int swipeIconColor = getContext().getColor(R.color.expressive_art_icon);
+        mCrossSwipeArchiveLeftImageView.setColorFilter(swipeIconColor);
+        mCrossSwipeArchiveRightImageView.setColorFilter(swipeIconColor);
         Drawable archiveDrawable = ResourcesCompat.getDrawable(
                 getResources(), R.drawable.ic_archive_small_dark, getContext().getTheme());
         if (PrefsUtils.isSwipeRightToDeleteEnabled()) {
@@ -528,7 +531,6 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
             mCrossSwipeArchiveLeftImageView.setVisibility(GONE);
             mCrossSwipeArchiveRightImageView.setVisibility(GONE);
 
-            mSwipeableContainer.setBackgroundColor(Color.TRANSPARENT);
         } else {
             mCrossSwipeBackground.setVisibility(View.VISIBLE);
             if (translationX > 0) {
@@ -538,7 +540,6 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
                 mCrossSwipeArchiveLeftImageView.setVisibility(GONE);
                 mCrossSwipeArchiveRightImageView.setVisibility(VISIBLE);
             }
-            mSwipeableContainer.setBackgroundResource(R.drawable.swipe_shadow_drag);
         }
     }
 

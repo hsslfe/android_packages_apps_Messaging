@@ -3,7 +3,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item android:id="@+id/expressive_action_navigation" android:visible="false"
         android:title="@string/expressive_open_menu" app:showAsAction="never"/>
-    <item android:id="@+id/expressive_action_search" android:visible="false" android:title="@string/expressive_search_hint"/>
+    <item android:id="@+id/expressive_action_search"
+        android:visible="false"
+        android:title="@string/expressive_search_hint"
+        android:icon="@drawable/expressive_search"
+        app:showAsAction="always"/>
     <item android:id="@id/action_start_new_conversation"
         android:title="@string/start_new_conversation"
         android:icon="@drawable/ic_add_white"

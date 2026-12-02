@@ -181,10 +181,33 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         mEmptyIntro = rootView.findViewById(R.id.expressive_empty_intro);
         final boolean mainList = !mArchiveMode && !mForwardMessageMode;
         mEmptyIntro.setVisibility(mainList ? View.VISIBLE : View.GONE);
-        mEmptyIntro.findViewById(R.id.expressive_intro_art).setVisibility(View.GONE);
         bindSearchPill(mEmptyIntro);
-        mEmptyListMessageView.setImageHint(mainList
-                ? R.drawable.expressive_message_illustration : R.drawable.ic_oobe_conv_list);
+        mEmptyListMessageView.setImageHint(mArchiveMode ? R.drawable.expressive_archive_illustration
+                : mainList ? R.drawable.expressive_message_illustration : R.drawable.ic_oobe_conv_list);
+        if (mArchiveMode) {
+            final float density = getResources().getDisplayMetrics().density;
+            final int inset = Math.round(24 * density);
+            final int padding = Math.round(20 * density);
+            mEmptyState.setPadding(0, 0, 0, 0);
+            mRecyclerView.setPadding(mRecyclerView.getPaddingLeft(), mRecyclerView.getPaddingTop(),
+                    mRecyclerView.getPaddingRight(), Math.round(12 * density));
+            final android.widget.FrameLayout.LayoutParams cardParams =
+                    (android.widget.FrameLayout.LayoutParams) mEmptyListMessageView.getLayoutParams();
+            cardParams.setMargins(inset, 0, inset, 0);
+            mEmptyListMessageView.setLayoutParams(cardParams);
+            mEmptyListMessageView.setBackgroundResource(R.drawable.expressive_archive_empty_card);
+            mEmptyListMessageView.setPadding(padding, padding, padding, padding);
+            final android.widget.TextView hint =
+                    mEmptyListMessageView.findViewById(R.id.empty_text_hint);
+            hint.setTextColor(requireContext().getColor(R.color.expressive_heading));
+            hint.setTextSize(16);
+            final android.widget.LinearLayout.LayoutParams hintParams =
+                    (android.widget.LinearLayout.LayoutParams) hint.getLayoutParams();
+            hintParams.setMarginStart(0);
+            hintParams.setMarginEnd(0);
+            hintParams.topMargin = Math.round(12 * density);
+            hint.setLayoutParams(hintParams);
+        }
         // The default behavior for default layout param generation by LinearLayoutManager is to
         // provide width and height of WRAP_CONTENT, but this is not desirable for
         // ConversationListFragment; the view in each row should be a width of MATCH_PARENT so that
@@ -464,7 +487,8 @@ public class ConversationListFragment extends Fragment implements ConversationLi
             }
             mEmptyListMessageView.setTextHint(emptyListText);
             mEmptyListMessageView.setVisibility(View.VISIBLE);
-            mEmptyListMessageView.setIsImageVisible(!mSearchMode);
+            mEmptyListMessageView.setIsImageVisible(!mSearchMode
+                    && (mArchiveMode || mForwardMessageMode));
             mEmptyListMessageView.setIsVerticallyCentered(true);
         } else {
             mEmptyListMessageView.setVisibility(View.GONE);

@@ -48,7 +48,6 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         if (mSearchPillHidden == hidden) return;
         mSearchPillHidden = hidden;
         if (!mSearching && !isInConversationListSelectMode()) {
-            invalidateActionBar();
             supportInvalidateOptionsMenu();
         }
     }
@@ -164,19 +163,33 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         actionBar.setTitle(getString(R.string.app_name));
         actionBar.setDisplayShowHomeEnabled(false);
         actionBar.setDisplayHomeAsUpEnabled(true);
-        actionBar.setHomeAsUpIndicator(mSearching ? R.drawable.expressive_back : (mSearchPillHidden
-                ? R.drawable.expressive_search : R.drawable.expressive_menu));
+        actionBar.setHomeAsUpIndicator(mSearching ? R.drawable.expressive_back
+                : R.drawable.expressive_menu);
         actionBar.setHomeActionContentDescription(mSearching
-                ? R.string.expressive_close_search : (mSearchPillHidden
-                        ? R.string.expressive_search_hint : R.string.expressive_open_menu));
+                ? R.string.expressive_close_search : R.string.expressive_open_menu);
         actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_STANDARD);
         actionBar.setBackgroundDrawable(new ColorDrawable(getColor(R.color.window_background)));
         actionBar.setDisplayShowTitleEnabled(!mSearching);
         final androidx.appcompat.widget.Toolbar toolbar =
                 findViewById(androidx.appcompat.R.id.action_bar);
         if (toolbar != null) {
+            toolbar.setContentInsetsRelative(0, toolbar.getContentInsetEnd());
             toolbar.setContentInsetStartWithNavigation(0);
-            toolbar.setTitleMarginStart(Math.round(4 * getResources().getDisplayMetrics().density));
+            toolbar.setTitleMarginStart(0);
+            final int touchSize = Math.round(48 * getResources().getDisplayMetrics().density);
+            for (int i = 0; i < toolbar.getChildCount(); i++) {
+                final View child = toolbar.getChildAt(i);
+                if (child instanceof ImageButton
+                        && android.text.TextUtils.equals(child.getContentDescription(),
+                                toolbar.getNavigationContentDescription())) {
+                    final ViewGroup.LayoutParams lp = child.getLayoutParams();
+                    if (lp.width != touchSize) {
+                        lp.width = touchSize;
+                        child.setLayoutParams(lp);
+                    }
+                    break;
+                }
+            }
         }
         if (mSearching) {
             ensureSearchBar(actionBar);
@@ -234,6 +247,7 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         }
         if (!mSearching) {
             getMenuInflater().inflate(R.menu.expressive_conversation_home_menu, menu);
+            menu.findItem(R.id.expressive_action_search).setVisible(mSearchPillHidden);
             if (mSearchPillHidden) {
                 menu.removeItem(R.id.action_start_new_conversation);
                 getMenuInflater().inflate(R.menu.conversation_list_fragment_menu, menu);
@@ -283,8 +297,6 @@ public class ConversationListActivity extends AbstractConversationListActivity {
             exitMultiSelectState();
         } else if (mSearching) {
             setSearchMode(false);
-        } else if (mSearchPillHidden) {
-            setSearchMode(true);
         } else {
             showNavigationMenu();
         }
