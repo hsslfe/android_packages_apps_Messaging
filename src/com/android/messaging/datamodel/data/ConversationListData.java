@@ -62,6 +62,7 @@ public class ConversationListData extends BindableData
     private final Context mContext;
     private final boolean mArchivedMode;
     private LoaderManager mLoaderManager;
+    private String mSearchQuery = "";
 
     public ConversationListData(final Context context, final ConversationListDataListener listener,
             final boolean archivedMode) {
@@ -101,8 +102,8 @@ public class ConversationListData extends BindableData
                     loader = new BoundCursorLoader(bindingId, mContext,
                             MessagingContentProvider.CONVERSATIONS_URI,
                             ConversationListItemData.PROJECTION,
-                            mArchivedMode ? WHERE_ARCHIVED : WHERE_NOT_ARCHIVED,
-                            null,       // selection args
+                            getConversationSelection(),
+                            getConversationSelectionArgs(),
                             SORT_ORDER);
                     break;
                 default:
@@ -164,6 +165,47 @@ public class ConversationListData extends BindableData
             }
         } else {
             LogUtil.w(TAG, "Loader reset after unbinding list");
+        }
+    }
+
+    private String getConversationSelection() {
+        final String base = mArchivedMode ? WHERE_ARCHIVED : WHERE_NOT_ARCHIVED;
+        if (mSearchQuery.isEmpty()) {
+            return base;
+        }
+        return base + " AND (instr(lower(coalesce(" + ConversationListViewColumns.NAME
+                + ", '')), lower(?)) > 0 OR instr(lower(coalesce("
+                + ConversationListViewColumns.OTHER_PARTICIPANT_NORMALIZED_DESTINATION
+                + ", '')), lower(?)) > 0 OR instr(lower(coalesce("
+                + ConversationListViewColumns.SNIPPET_TEXT
+                + ", '')), lower(?)) > 0 OR instr(lower(coalesce("
+                + ConversationListViewColumns.SUBJECT_TEXT
+                + ", '')), lower(?)) > 0 OR instr(lower(coalesce("
+                + ConversationListViewColumns.DRAFT_SNIPPET_TEXT
+                + ", '')), lower(?)) > 0)";
+    }
+
+    private String[] getConversationSelectionArgs() {
+        if (mSearchQuery.isEmpty()) {
+            return null;
+        }
+        return new String[] {mSearchQuery, mSearchQuery, mSearchQuery, mSearchQuery, mSearchQuery};
+    }
+
+    public void setSearchQuery(final String query) {
+        final String normalized = query == null ? "" : query.trim();
+        if (mSearchQuery.equals(normalized)) {
+            return;
+        }
+        mSearchQuery = normalized;
+        if (mLoaderManager != null) {
+            final Loader<Cursor> loader = mLoaderManager.getLoader(CONVERSATION_LIST_LOADER);
+            if (loader instanceof BoundCursorLoader) {
+                final BoundCursorLoader cursorLoader = (BoundCursorLoader) loader;
+                cursorLoader.setSelection(getConversationSelection());
+                cursorLoader.setSelectionArgs(getConversationSelectionArgs());
+                cursorLoader.forceLoad();
+            }
         }
     }
 
