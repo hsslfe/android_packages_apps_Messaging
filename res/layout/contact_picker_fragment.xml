@@ -55,7 +55,7 @@
                 android:paddingEnd="14dp"
                 android:paddingTop="8dp"
                 android:paddingBottom="8dp"
-                android:popupBackground="@drawable/contact_popup_background"
+                android:popupBackground="@drawable/expressive_recipient_popup"
                 android:dropDownWidth="match_parent"
                 android:hint="@string/recipient_hint"
                 app:avatarPosition="start"
