@@ -24,6 +24,9 @@
         <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
         <item name="android:windowLightNavigationBar">@bool/light_navigation_bar</item>
         <item name="android:elegantTextHeight">true</item>
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="colorSurface">@color/expressive_surface</item>
+        <item name="colorOnSurface">@color/expressive_heading</item>
     </style>
 
     <!-- Application theme. -->

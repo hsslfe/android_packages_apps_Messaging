@@ -24,7 +24,7 @@
 
     <color name="compose_send_text_background_color">@android:color/system_neutral1_100</color>
 
-    <color name="fab_fg_color">@android:color/white</color>
+    <color name="fab_fg_color">@color/expressive_art_icon</color>
 
     <color name="attachment_bg_color">@android:color/system_neutral1_0</color>
     <color name="expressive_surface">@android:color/system_neutral1_100</color>
@@ -35,4 +35,5 @@
     <color name="expressive_art_container">@android:color/system_accent1_100</color>
     <color name="expressive_art_icon">@android:color/system_accent1_800</color>
     <bool name="expressive_light_status_bar">true</bool>
+    <color name="expressive_incoming_bubble">@android:color/system_accent2_700</color>
 </resources>

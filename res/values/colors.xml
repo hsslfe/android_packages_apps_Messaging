@@ -62,7 +62,7 @@
     <color name="conversation_edge_effect">#9d9d9d</color>
     <color name="compose_message_send_color">@color/lineage_accent</color>
     <color name="compose_message_send_color_pressed">#999999</color>
-    <color name="message_bubble_color_outgoing">#ffffffff</color>
+    <color name="message_bubble_color_outgoing">@android:color/system_accent1_100</color>
     <color name="message_error_bubble_color_incoming">#e2e2e2</color>
     <color name="message_audio_button_color_incoming">#ffffffff</color>
     <color name="message_bubble_color_selected">@android:color/system_accent3_300</color>
@@ -129,7 +129,7 @@
     <color name="people_and_options_header_text">#6d6d6d</color>
     <color name="people_and_options_list_divider">#cccccc</color>
 
-    <color name="fab_color">@color/lineage_accent</color>
+    <color name="fab_color">@color/expressive_art_container</color>
 
     <color name="message_body_size_text_color">#555555</color>
     <color name="mms_indicator_color">#681faf</color>
