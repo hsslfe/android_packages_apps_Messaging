@@ -144,6 +144,10 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
         final View view = inflater.inflate(R.layout.contact_picker_fragment, container, false);
         mRecipientTextView = (ContactRecipientAutoCompleteView)
                 view.findViewById(R.id.recipient_text_view);
+        mRecipientTextView.setBackgroundResource(R.drawable.expressive_compose_input);
+        mRecipientTextView.setDropDownBackgroundResource(R.drawable.expressive_recipient_popup);
+        mRecipientTextView.setTextColor(requireActivity().getColor(R.color.expressive_heading));
+        mRecipientTextView.setHintTextColor(requireActivity().getColor(R.color.expressive_secondary));
         mRecipientTextView.setThreshold(0);
         mRecipientTextView.setDropDownAnchor(R.id.compose_contact_divider);
 
