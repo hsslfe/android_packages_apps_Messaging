@@ -22,5 +22,6 @@
     android:layout_height="wrap_content"
     android:paddingTop="8dp"
     android:paddingBottom="8dp"
-    android:background="?android:attr/selectableItemBackground"
+    android:background="@drawable/expressive_secondary_row"
+    android:forceDarkAllowed="false"
     style="@style/PeopleListItemViewStyle" />

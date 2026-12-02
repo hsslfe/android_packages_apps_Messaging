@@ -74,7 +74,7 @@
         <item name="colorPrimaryDark">@color/archived_conversation_action_bar_background_color_dark</item>
     </style>
 
-    <style name="BugleTheme.SettingsActivity" parent="BugleTheme">
+    <style name="BugleTheme.SettingsActivity" parent="ExpressiveMessagingHomeTheme">
         <item name="android:windowBackground">@color/window_background</item>
         <item name="android:textSize">@dimen/settings_list_text_size</item>
     </style>
@@ -319,7 +319,7 @@
 
     <style name="ParticipantListItem">
         <item name="android:textSize">@dimen/participant_list_text_size</item>
-        <item name="android:textColor">@color/participant_list_text_primary</item>
+        <item name="android:textColor">@color/expressive_heading</item>
         <item name="android:background">@null</item>
         <item name="android:layout_gravity">start|center_vertical</item>
     </style>
@@ -345,7 +345,7 @@
 
     <style name="PeopleAndOptionsSectionHeader">
         <item name="android:textSize">@dimen/people_and_options_header_text_size</item>
-        <item name="android:textColor">@color/people_and_options_header_text</item>
+        <item name="android:textColor">@color/lineage_accent</item>
         <item name="android:background">@null</item>
     </style>
 
@@ -432,13 +432,13 @@
 
     <style name="SettingsListItem">
         <item name="android:textSize">@dimen/settings_list_text_size</item>
-        <item name="android:textColor">@color/settings_list_text_primary</item>
+        <item name="android:textColor">@color/expressive_heading</item>
         <item name="android:background">@null</item>
     </style>
 
     <style name="SettingsListItemDetail">
         <item name="android:textSize">@dimen/settings_list_detail_text_size</item>
-        <item name="android:textColor">@color/settings_list_text_secondary</item>
+        <item name="android:textColor">@color/expressive_secondary</item>
         <item name="android:background">@null</item>
     </style>
 
