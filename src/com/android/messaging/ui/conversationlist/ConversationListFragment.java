@@ -321,6 +321,8 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         }
     }
 
+    private final android.graphics.Rect mSearchPillBounds = new android.graphics.Rect();
+
     private void updateCollapsedSearch() {
         if (mSearchMode || mArchiveMode || mForwardMessageMode
                 || !(getActivity() instanceof ConversationListActivity)) return;
@@ -329,7 +331,8 @@ public class ConversationListFragment extends Fragment implements ConversationLi
             final RecyclerView.ViewHolder header = mRecyclerView.findViewHolderForAdapterPosition(0);
             final View pill = header == null ? null
                     : header.itemView.findViewById(R.id.expressive_search_pill);
-            hidden = pill == null || !pill.getGlobalVisibleRect(new android.graphics.Rect());
+            hidden = pill == null || !pill.isAttachedToWindow() || !pill.isShown()
+                    || !pill.getGlobalVisibleRect(mSearchPillBounds);
         }
         ((ConversationListActivity) getActivity()).setSearchPillHidden(hidden);
     }
