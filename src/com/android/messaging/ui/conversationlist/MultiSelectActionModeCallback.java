@@ -146,6 +146,10 @@ public class MultiSelectActionModeCallback implements Callback {
         }
     }
 
+    public int getSelectedCount() {
+        return mSelectedConversations.size();
+    }
+
     public boolean isSelected(final String selectedId) {
         return mSelectedConversations.containsKey(selectedId);
     }
