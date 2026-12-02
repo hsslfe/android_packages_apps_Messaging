@@ -31,6 +31,7 @@ public class ViewPagerTabStrip extends LinearLayout {
     private final int mSelectedUnderlineThickness;
     private final Paint mSelectedUnderlinePaint;
 
+    private boolean mExpressiveTabs;
     private int mIndexForSelection;
     private float mSelectionOffset;
 
@@ -67,8 +68,15 @@ public class ViewPagerTabStrip extends LinearLayout {
         invalidate();
     }
 
+    void setExpressiveTabs(boolean enabled) {
+        mExpressiveTabs = enabled;
+        if (enabled) setBackgroundColor(getContext().getColor(R.color.window_background));
+        invalidate();
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
+        if (mExpressiveTabs) return;
         int childCount = getChildCount();
 
         // Thick colored underline below the current selection

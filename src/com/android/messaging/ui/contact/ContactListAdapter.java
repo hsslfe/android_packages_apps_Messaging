@@ -60,7 +60,22 @@ public class ContactListAdapter extends CursorAdapter implements SectionIndexer 
     @Override
     public View newView(final Context context, final Cursor cursor, final ViewGroup parent) {
         final LayoutInflater layoutInflater = LayoutInflater.from(context);
-        return layoutInflater.inflate(R.layout.contact_list_item_view, parent, false);
+        final View row = layoutInflater.inflate(R.layout.contact_list_item_view, parent, false);
+        if (mClivHostInterface instanceof ContactPickerFragment) {
+            row.setBackgroundResource(R.drawable.expressive_picker_contact_card);
+            final float density = context.getResources().getDisplayMetrics().density;
+            row.setPaddingRelative(Math.round(14 * density), Math.round(10 * density),
+                    Math.round(14 * density), Math.round(10 * density));
+            row.setMinimumHeight(Math.round(66 * density));
+            row.setForceDarkAllowed(false);
+            ((android.widget.TextView) row.findViewById(R.id.contact_name))
+                    .setTextColor(context.getColor(R.color.expressive_heading));
+            ((android.widget.TextView) row.findViewById(R.id.contact_details))
+                    .setTextColor(context.getColor(R.color.expressive_secondary));
+            ((android.widget.TextView) row.findViewById(R.id.contact_detail_type))
+                    .setTextColor(context.getColor(R.color.expressive_secondary));
+        }
+        return row;
     }
 
     @Override

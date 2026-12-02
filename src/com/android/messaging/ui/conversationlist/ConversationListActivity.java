@@ -160,6 +160,12 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_STANDARD);
         actionBar.setBackgroundDrawable(new ColorDrawable(getColor(R.color.window_background)));
         actionBar.setDisplayShowTitleEnabled(!mSearching);
+        final androidx.appcompat.widget.Toolbar toolbar =
+                findViewById(androidx.appcompat.R.id.action_bar);
+        if (toolbar != null) {
+            toolbar.setContentInsetStartWithNavigation(0);
+            toolbar.setTitleMarginStart(Math.round(4 * getResources().getDisplayMetrics().density));
+        }
         if (mSearching) {
             ensureSearchBar(actionBar);
             actionBar.setCustomView(mSearchBar, new ActionBar.LayoutParams(

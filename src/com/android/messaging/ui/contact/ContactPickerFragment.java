@@ -173,20 +173,29 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
                 mAllContactsListViewHolder };
 
         mCustomHeaderViewPager = view.findViewById(R.id.contact_pager);
+        mCustomHeaderViewPager.setExpressiveTabs(true);
         mCustomHeaderViewPager.setViewHolders(viewHolders);
-        mCustomHeaderViewPager.setViewPagerTabHeight(CustomHeaderViewPager.DEFAULT_TAB_STRIP_SIZE);
+        mCustomHeaderViewPager.setViewPagerTabHeight(Math.round(52 * getResources().getDisplayMetrics().density));
         mCustomHeaderViewPager.setBackgroundColor(getResources()
-                .getColor(R.color.contact_picker_background, requireActivity().getTheme()));
+                .getColor(R.color.window_background, requireActivity().getTheme()));
 
         // The view pager defaults to the frequent contacts page.
         mCustomHeaderViewPager.setCurrentItem(0);
 
         mToolbar = view.findViewById(R.id.toolbar);
-        mToolbar.setNavigationIcon(R.drawable.ic_arrow_back_light);
+        mToolbar.setNavigationIcon(R.drawable.expressive_back);
         mToolbar.setNavigationContentDescription(R.string.back);
         mToolbar.setNavigationOnClickListener(v -> mHost.onBackButtonPressed());
 
         mToolbar.inflateMenu(R.menu.compose_menu);
+        final int foreground = requireActivity().getColor(R.color.expressive_heading);
+        for (int i = 0; i < mToolbar.getMenu().size(); i++) {
+            final MenuItem item = mToolbar.getMenu().getItem(i);
+            if (item.getIcon() != null) {
+                item.setIcon(item.getIcon().mutate());
+                item.getIcon().setTint(foreground);
+            }
+        }
         mToolbar.setOnMenuItemClickListener(this);
 
         mComposeDivider = view.findViewById(R.id.compose_contact_divider);
@@ -546,9 +555,12 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
         // Hide the action bar for contact picker mode. The custom ToolBar containing chips UI
         // etc. will take the spot of the action bar.
         actionBar.hide();
-        UiUtils.setStatusBarColor(getActivity(),
-                getResources().getColor(R.color.compose_notification_bar_background,
-                        getActivity().getTheme()));
+        UiUtils.setStatusBarColor(getActivity(), requireActivity().getColor(R.color.window_background));
+        final View decor = requireActivity().getWindow().getDecorView();
+        final int flags = decor.getSystemUiVisibility();
+        decor.setSystemUiVisibility(getResources().getBoolean(R.bool.expressive_light_status_bar)
+                ? flags | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                : flags & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
     }
 
     private GetOrCreateConversationActionMonitor mMonitor;
