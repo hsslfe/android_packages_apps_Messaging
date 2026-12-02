@@ -121,6 +121,8 @@
 
                     <com.android.messaging.ui.PlainTextEditText
                         android:id="@+id/compose_message_text"
+                        android:forceDarkAllowed="false"
+                        android:textColorHint="@color/expressive_secondary"
                         style="@style/ConversationComposeSendText"
                         android:layout_height="wrap_content"
                         android:layout_width="0dp"

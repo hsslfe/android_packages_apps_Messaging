@@ -23,6 +23,9 @@
         <item name="android:forceDarkAllowed">true</item>
         <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
         <item name="android:windowLightNavigationBar">@bool/light_navigation_bar</item>
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="colorSurface">@color/expressive_surface</item>
+        <item name="colorOnSurface">@color/expressive_heading</item>
     </style>
 
     <!-- Application theme. -->
@@ -594,7 +597,25 @@
 
     <style name="ShapeAppearanceOverlay" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">16dp</item>
+        <item name="cornerSize">24dp</item>
     </style>
 
+    <style name="ExpressiveMessagingHomeTheme" parent="BugleTheme.ConversationListActivity">
+        <item name="actionBarStyle">@style/ExpressiveHomeActionBar</item>
+        <item name="actionBarTheme">@style/ExpressiveHomeToolbarOverlay</item>
+        <item name="android:windowLightStatusBar">@bool/expressive_light_status_bar</item>
+        <item name="android:statusBarColor">@color/window_background</item>
+    </style>
+    <style name="ExpressiveHomeActionBar" parent="BugleActionBar">
+        <item name="titleTextStyle">@style/ExpressiveHomeActionBarTitle</item>
+        <item name="background">@color/window_background</item>
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="ExpressiveHomeActionBarTitle" parent="BugleActionBarTitleTextStyle">
+        <item name="android:textColor">@color/expressive_heading</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="ExpressiveHomeToolbarOverlay" parent="ThemeOverlay.AppCompat.Light">
+        <item name="colorControlNormal">@color/expressive_heading</item>
+    </style>
 </resources>

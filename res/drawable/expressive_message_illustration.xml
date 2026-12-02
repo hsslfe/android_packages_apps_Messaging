@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="136dp" android:height="136dp" android:viewportWidth="128" android:viewportHeight="128">
+    <path android:fillColor="@color/expressive_art_container" android:pathData="M64,10 C78,10 82,20 91,24 C104,26 111,34 110,47 C122,56 122,70 111,79 C111,94 103,103 89,104 C79,116 64,118 53,109 C38,113 25,106 23,94 C10,86 7,72 15,60 C8,48 14,34 27,29 C31,16 47,12 57,16 Z" />
+    <path android:fillColor="@color/expressive_art_icon" android:pathData="M37,43 Q37,38 42,38 L86,38 Q91,38 91,43 L91,74 Q91,79 86,79 L58,79 L42,92 L42,79 Q37,79 37,74 Z" />
+    <path android:fillColor="@color/expressive_art_container" android:pathData="M46,48 L82,48 L82,53 L46,53 Z M46,58 L82,58 L82,63 L46,63 Z M46,68 L69,68 L69,73 L46,73 Z" />
+    <path android:strokeColor="@color/lineage_accent" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M109,9 L114,1 M118,20 L126,16" />
+</vector>

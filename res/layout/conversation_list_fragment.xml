@@ -25,17 +25,39 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@android:id/list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
+        android:paddingBottom="88dp"
         android:paddingTop="@dimen/conversation_list_first_item_extra_padding"
         android:clipToPadding="false"
         android:listSelector="?android:attr/listSelector"
         android:dividerHeight="0px" />
 
-    <include
-        layout="@layout/list_empty_view"
-        android:id="@+id/no_conversations_view"
-        android:visibility="gone"
-        android:layout_marginBottom="@dimen/conversation_list_empty_text_bottom_margin" />
+    <ScrollView
+        android:id="@+id/expressive_empty_state"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:paddingBottom="88dp"
+        android:clipToPadding="true"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <include
+                android:id="@+id/expressive_empty_intro"
+                layout="@layout/expressive_intro" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="260dp">
+                <include
+                    layout="@layout/list_empty_view"
+                    android:id="@+id/no_conversations_view" />
+            </FrameLayout>
+        </LinearLayout>
+    </ScrollView>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay"
@@ -44,6 +66,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
+        android:textAllCaps="false"
         android:text="@string/start_chat"
         android:forceDarkAllowed="false"
         android:textColor="@color/fab_fg_color"

@@ -90,6 +90,8 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     private ExtendedFloatingActionButton mStartNewConversationButton;
     private ListEmptyView mEmptyListMessageView;
     private ConversationListAdapter mAdapter;
+    private View mEmptyState;
+    private View mEmptyIntro;
 
     // Saved Instance State Data - only for temporal data which is nice to maintain but not
     // critical for correctness.
@@ -149,7 +151,8 @@ public class ConversationListFragment extends Fragment implements ConversationLi
     private boolean isScrolledToFirstConversation() {
         int firstItemPosition = ((LinearLayoutManager) mRecyclerView.getLayoutManager())
                 .findFirstCompletelyVisibleItemPosition();
-        return firstItemPosition == 0;
+        return firstItemPosition == 0 || (!mArchiveMode && !mForwardMessageMode
+                && firstItemPosition == 1);
     }
 
     /**
@@ -172,7 +175,13 @@ public class ConversationListFragment extends Fragment implements ConversationLi
                 container, false);
         mRecyclerView = rootView.findViewById(android.R.id.list);
         mEmptyListMessageView = rootView.findViewById(R.id.no_conversations_view);
-        mEmptyListMessageView.setImageHint(R.drawable.ic_oobe_conv_list);
+        mEmptyState = rootView.findViewById(R.id.expressive_empty_state);
+        mEmptyIntro = rootView.findViewById(R.id.expressive_empty_intro);
+        final boolean mainList = !mArchiveMode && !mForwardMessageMode;
+        mEmptyIntro.setVisibility(mainList ? View.VISIBLE : View.GONE);
+        mEmptyIntro.findViewById(R.id.expressive_intro_art).setVisibility(View.GONE);
+        mEmptyListMessageView.setImageHint(mainList
+                ? R.drawable.expressive_message_illustration : R.drawable.ic_oobe_conv_list);
         // The default behavior for default layout param generation by LinearLayoutManager is to
         // provide width and height of WRAP_CONTENT, but this is not desirable for
         // ConversationListFragment; the view in each row should be a width of MATCH_PARENT so that
@@ -187,7 +196,35 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         };
         mRecyclerView.setLayoutManager(manager);
         mRecyclerView.setHasFixedSize(true);
-        mRecyclerView.setAdapter(mAdapter);
+        if (mainList) {
+            // Keep the intro in the scrolling content, not in the pinned action bar.
+            final RecyclerView.Adapter<RecyclerView.ViewHolder> intro =
+                    new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+                @Override
+                public long getItemId(int position) { return 0L; }
+                @Override
+                public int getItemCount() { return 1; }
+                @NonNull
+                @Override
+                public RecyclerView.ViewHolder onCreateViewHolder(
+                        @NonNull ViewGroup parent, int viewType) {
+                    return new RecyclerView.ViewHolder(LayoutInflater.from(parent.getContext())
+                            .inflate(R.layout.expressive_intro, parent, false)) {};
+                }
+                @Override
+                public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder,
+                        int position) {}
+            };
+            intro.setHasStableIds(true);
+            final androidx.recyclerview.widget.ConcatAdapter.Config config =
+                    new androidx.recyclerview.widget.ConcatAdapter.Config.Builder()
+                            .setStableIdMode(androidx.recyclerview.widget.ConcatAdapter.Config
+                                    .StableIdMode.ISOLATED_STABLE_IDS).build();
+            mRecyclerView.setAdapter(new androidx.recyclerview.widget.ConcatAdapter(
+                    config, intro, mAdapter));
+        } else {
+            mRecyclerView.setAdapter(mAdapter);
+        }
         mRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             int mCurrentState = AbsListView.OnScrollListener.SCROLL_STATE_IDLE;
 
@@ -349,6 +386,15 @@ public class ConversationListFragment extends Fragment implements ConversationLi
 
     // Show and hide empty list UI as needed with appropriate text based on view specifics
     private void updateEmptyListUi(final boolean isEmpty) {
+        mEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        mRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        if (!mArchiveMode && !mForwardMessageMode) {
+            final android.widget.FrameLayout.LayoutParams lp =
+                    (android.widget.FrameLayout.LayoutParams) mStartNewConversationButton.getLayoutParams();
+            lp.gravity = android.view.Gravity.BOTTOM | (isEmpty
+                    ? android.view.Gravity.CENTER_HORIZONTAL : android.view.Gravity.END);
+            mStartNewConversationButton.setLayoutParams(lp);
+        }
         if (isEmpty) {
             int emptyListText;
             if (!mListBinding.getData().getHasFirstSyncCompleted()) {

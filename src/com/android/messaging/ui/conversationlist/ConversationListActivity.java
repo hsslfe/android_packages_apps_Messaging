@@ -34,8 +34,9 @@ public class ConversationListActivity extends AbstractConversationListActivity {
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
         Trace.beginSection("ConversationListActivity.onCreate");
-        setTheme(R.style.BugleTheme_ConversationListActivity);
+        setTheme(R.style.ExpressiveMessagingHomeTheme);
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(getColor(R.color.window_background));
         mConversationListFragment = ConversationListFragment.createConversationListFragment(null);
         getSupportFragmentManager()
                 .beginTransaction()
@@ -49,10 +50,12 @@ public class ConversationListActivity extends AbstractConversationListActivity {
     protected void updateActionBar(final ActionBar actionBar) {
         actionBar.setTitle(getString(R.string.app_name));
         actionBar.setDisplayShowTitleEnabled(true);
+        actionBar.setDisplayShowHomeEnabled(true);
+        actionBar.setIcon(R.drawable.expressive_toolbar_message);
         actionBar.setDisplayHomeAsUpEnabled(false);
         actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_STANDARD);
         actionBar.setBackgroundDrawable(new ColorDrawable(
-                getResources().getColor(R.color.action_bar_background_color)));
+                getResources().getColor(R.color.window_background)));
         actionBar.show();
         super.updateActionBar(actionBar);
     }
