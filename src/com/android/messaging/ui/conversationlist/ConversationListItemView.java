@@ -390,6 +390,7 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         mSubjectTextView.setTextColor(color);
         mSubjectTextView.setTypeface(typeface, typefaceStyle);
 
+        final boolean isSelected = mHostInterface.isConversationSelected(mData.getConversationId());
         final View unreadIndicator = findViewById(R.id.expressive_unread_indicator);
         final TextView unreadCount = findViewById(R.id.expressive_unread_count);
         final int count = mData.getUnreadCount();
@@ -436,7 +437,6 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
             }
         }
 
-        final boolean isSelected = mHostInterface.isConversationSelected(mData.getConversationId());
         setSelected(isSelected);
         mSwipeableContent.setBackgroundResource(isSelected
                 ? R.drawable.expressive_selected_conversation_card
