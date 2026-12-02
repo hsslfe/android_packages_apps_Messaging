@@ -42,6 +42,16 @@ import com.android.messaging.util.Trace;
 
 public class ConversationListActivity extends AbstractConversationListActivity {
     private boolean mSearching;
+    private boolean mSearchPillHidden;
+
+    void setSearchPillHidden(boolean hidden) {
+        if (mSearchPillHidden == hidden) return;
+        mSearchPillHidden = hidden;
+        if (!mSearching && !isInConversationListSelectMode()) {
+            invalidateActionBar();
+            supportInvalidateOptionsMenu();
+        }
+    }
     private String mSearchQuery = "";
     private LinearLayout mSearchBar;
     private EditText mSearchField;
@@ -154,9 +164,11 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         actionBar.setTitle(getString(R.string.app_name));
         actionBar.setDisplayShowHomeEnabled(false);
         actionBar.setDisplayHomeAsUpEnabled(true);
-        actionBar.setHomeAsUpIndicator(mSearching ? R.drawable.expressive_back : R.drawable.expressive_menu);
+        actionBar.setHomeAsUpIndicator(mSearching ? R.drawable.expressive_back : (mSearchPillHidden
+                ? R.drawable.expressive_search : R.drawable.expressive_menu));
         actionBar.setHomeActionContentDescription(mSearching
-                ? R.string.expressive_close_search : R.string.expressive_open_menu);
+                ? R.string.expressive_close_search : (mSearchPillHidden
+                        ? R.string.expressive_search_hint : R.string.expressive_open_menu));
         actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_STANDARD);
         actionBar.setBackgroundDrawable(new ColorDrawable(getColor(R.color.window_background)));
         actionBar.setDisplayShowTitleEnabled(!mSearching);
@@ -222,6 +234,7 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         }
         if (!mSearching) {
             getMenuInflater().inflate(R.menu.expressive_conversation_home_menu, menu);
+            menu.findItem(R.id.expressive_action_navigation).setVisible(mSearchPillHidden);
         }
         return true;
     }
@@ -234,6 +247,9 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         int itemId = menuItem.getItemId();
         if (itemId == android.R.id.home) {
             onActionBarHome();
+            return true;
+        } else if (itemId == R.id.expressive_action_navigation) {
+            showNavigationMenu();
             return true;
         } else if (itemId == R.id.expressive_action_search) {
             setSearchMode(true);
@@ -260,6 +276,8 @@ public class ConversationListActivity extends AbstractConversationListActivity {
             exitMultiSelectState();
         } else if (mSearching) {
             setSearchMode(false);
+        } else if (mSearchPillHidden) {
+            setSearchMode(true);
         } else {
             showNavigationMenu();
         }
