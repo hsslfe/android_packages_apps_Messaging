@@ -234,7 +234,14 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         }
         if (!mSearching) {
             getMenuInflater().inflate(R.menu.expressive_conversation_home_menu, menu);
-            menu.findItem(R.id.expressive_action_navigation).setVisible(mSearchPillHidden);
+            if (mSearchPillHidden) {
+                menu.removeItem(R.id.action_start_new_conversation);
+                getMenuInflater().inflate(R.menu.conversation_list_fragment_menu, menu);
+                menu.removeItem(R.id.action_start_new_conversation);
+                final MenuItem blocked = menu.findItem(R.id.action_show_blocked_contacts);
+                blocked.setVisible(mConversationListFragment != null
+                        && mConversationListFragment.hasBlockedParticipants());
+            }
         }
         return true;
     }
