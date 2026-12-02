@@ -242,6 +242,7 @@ public class ConversationListFragment extends Fragment implements ConversationLi
                     ImeUtil.get().hideImeKeyboard(getActivity(), mRecyclerView);
                 }
 
+                updateCollapsedSearch();
                 if (isScrolledToFirstConversation()) {
                     setScrolledToNewestConversationIfNeeded();
                 } else {
@@ -318,6 +319,19 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         if (mListState != null && cursor != null && oldCursor == null) {
             mRecyclerView.getLayoutManager().onRestoreInstanceState(mListState);
         }
+    }
+
+    private void updateCollapsedSearch() {
+        if (mSearchMode || mArchiveMode || mForwardMessageMode
+                || !(getActivity() instanceof ConversationListActivity)) return;
+        boolean hidden = false;
+        if (mRecyclerView != null && mRecyclerView.isShown() && mRecyclerView.getChildCount() > 0) {
+            final RecyclerView.ViewHolder header = mRecyclerView.findViewHolderForAdapterPosition(0);
+            final View pill = header == null ? null
+                    : header.itemView.findViewById(R.id.expressive_search_pill);
+            hidden = pill == null || !pill.getGlobalVisibleRect(new android.graphics.Rect());
+        }
+        ((ConversationListActivity) getActivity()).setSearchPillHidden(hidden);
     }
 
     private void bindSearchPill(final View header) {
@@ -426,6 +440,7 @@ public class ConversationListFragment extends Fragment implements ConversationLi
         mEmptyIntro.setVisibility(!mSearchMode && !mArchiveMode && !mForwardMessageMode
                 ? View.VISIBLE : View.GONE);
         mRecyclerView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        mRecyclerView.post(this::updateCollapsedSearch);
         if (!mArchiveMode && !mForwardMessageMode) {
             final android.widget.FrameLayout.LayoutParams lp =
                     (android.widget.FrameLayout.LayoutParams) mStartNewConversationButton.getLayoutParams();
