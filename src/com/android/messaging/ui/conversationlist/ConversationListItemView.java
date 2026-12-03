@@ -442,7 +442,7 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
                 ? R.drawable.expressive_selected_conversation_card
                 : !mData.getIsRead() ? R.drawable.expressive_unread_card
                 : R.drawable.expressive_card);
-        Uri iconUri = null;
+        Uri iconUri = com.android.messaging.util.AvatarUriUtil.DEFAULT_BACKGROUND_AVATAR;
         int contactIconVisibility = GONE;
         int checkmarkVisiblity = GONE;
         int failStatusVisiblity = GONE;
@@ -456,7 +456,7 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
                 failStatusVisiblity = VISIBLE;
             }
         }
-        if (mData.getIcon() != null) {
+        if (!TextUtils.isEmpty(mData.getIcon())) {
             iconUri = Uri.parse(mData.getIcon());
         }
         mContactIconView.setImageResourceUri(iconUri, mData.getParticipantContactId(),

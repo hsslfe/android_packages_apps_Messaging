@@ -45,12 +45,9 @@ import java.util.List;
 public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
     private static final float SCALING_FACTOR = 1.33f;
 
-    private final TypedArray mColors;
-
     public AvatarRequest(final Context context,
             final AvatarRequestDescriptor descriptor) {
         super(context, descriptor);
-        mColors = mContext.getResources().obtainTypedArray(R.array.letter_tile_colors);
     }
 
     @Override
@@ -161,14 +158,24 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
     }
 
     private int getBackgroundColor(final String identifier) {
-        if (!TextUtils.isEmpty(identifier) &&
-                mContext.getResources().getBoolean(R.bool.contact_colors)) {
-            int idcolor = Math.abs(identifier.hashCode()) % mColors.length();
-            return mColors.getColor(idcolor,
-                     mContext.getResources().getColor(R.color.primary_color));
-        } else {
-            return mContext.getResources().getColor(R.color.primary_color);
+        final Resources resources = mContext.getResources();
+        int color = resources.getColor(R.color.primary_color);
+        if (!TextUtils.isEmpty(identifier) && resources.getBoolean(R.bool.contact_colors)) {
+            final TypedArray colors = resources.obtainTypedArray(R.array.letter_tile_colors);
+            try {
+                if (colors.length() > 0) {
+                    final int index = (int) (Math.abs((long) identifier.hashCode()) % colors.length());
+                    color = colors.getColor(index, color);
+                }
+            } finally {
+                colors.recycle();
+            }
         }
+        // Preserve Monet colors, but never accept a fully transparent or black tile.
+        if ((color >>> 24) == 0 || (color & 0x00ffffff) == 0) {
+            color = resources.getColor(R.color.expressive_art_container);
+        }
+        return color | 0xff000000;
     }
 
     @Override

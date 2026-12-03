@@ -217,7 +217,18 @@ public abstract class ImageRequest<D extends ImageRequestDescriptor>
             final int width = mDescriptor.desiredWidth;
             final int height = mDescriptor.desiredHeight;
             final Bitmap sourceBitmap = loadedResource.getBitmap();
-            final Bitmap targetBitmap = getBitmapPool().createOrReuseBitmap(width, height);
+            Bitmap targetBitmap = getBitmapPool().createOrReuseBitmap(width, height);
+            // The pool is keyed by dimensions, not pixel format. Circular images
+            // require an alpha-capable, premultiplied bitmap with cleared pixels.
+            if (targetBitmap == null || targetBitmap.getConfig() != Bitmap.Config.ARGB_8888) {
+                if (targetBitmap != null) {
+                    targetBitmap.recycle();
+                }
+                targetBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            }
+            targetBitmap.setHasAlpha(true);
+            targetBitmap.setPremultiplied(true);
+            targetBitmap.eraseColor(android.graphics.Color.TRANSPARENT);
             final RectF dest = new RectF(0, 0, width, height);
             final RectF source = new RectF(0, 0, sourceBitmap.getWidth(), sourceBitmap.getHeight());
             final int backgroundColor = mDescriptor.circleBackgroundColor;
