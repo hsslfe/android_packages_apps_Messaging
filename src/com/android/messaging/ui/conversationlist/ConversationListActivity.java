@@ -29,6 +29,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ImageButton;
+import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.appcompat.widget.PopupMenu;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -126,8 +127,9 @@ public class ConversationListActivity extends AbstractConversationListActivity {
         if (anchor == null) {
             return;
         }
-        final PopupMenu popup = new PopupMenu(getSupportActionBar().getThemedContext(),
-                anchor, Gravity.START);
+        final PopupMenu popup = new PopupMenu(
+                new ContextThemeWrapper(getSupportActionBar().getThemedContext(),
+                        R.style.ExpressiveNavigationPopupTheme), anchor, Gravity.START);
         popup.inflate(R.menu.conversation_list_fragment_menu);
         popup.getMenu().removeItem(R.id.action_start_new_conversation);
         final MenuItem blocked = popup.getMenu().findItem(R.id.action_show_blocked_contacts);
