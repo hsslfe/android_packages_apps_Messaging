@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Opaque, softened primary Monet tone for sent messages in dark mode. -->
+<!-- Opaque, richer primary Monet tone for sent messages in dark mode. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@android:color/system_accent1_300" android:lStar="66"/>
+    <item android:color="@android:color/system_accent1_400" android:lStar="61"/>
 </selector>
