@@ -17,6 +17,7 @@
 package com.android.messaging.ui;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
@@ -100,13 +101,16 @@ public class ConversationDrawables {
                 R.drawable.fastscroll_preview_left, theme);
         mFastScrollPreviewDrawableRight = ResourcesCompat.getDrawable(resources,
                 R.drawable.fastscroll_preview_right, theme);
-        // Resolve the current Monet palette and lighten normal bubbles once per refresh.
-        mOutgoingBubbleColor = ColorUtils.blendARGB(
-                resources.getColor(R.color.message_bubble_color_outgoing, theme),
-                Color.WHITE, BUBBLE_LIGHTEN_AMOUNT);
-        mIncomingBubbleColor = ColorUtils.blendARGB(
-                resources.getColor(R.color.expressive_incoming_bubble, theme),
-                Color.WHITE, BUBBLE_LIGHTEN_AMOUNT);
+        // Preserve the approved light palette; soften normal bubbles only at night.
+        mOutgoingBubbleColor = resources.getColor(R.color.message_bubble_color_outgoing, theme);
+        mIncomingBubbleColor = resources.getColor(R.color.expressive_incoming_bubble, theme);
+        if ((resources.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES) {
+            mOutgoingBubbleColor = ColorUtils.blendARGB(
+                    mOutgoingBubbleColor, Color.WHITE, BUBBLE_LIGHTEN_AMOUNT);
+            mIncomingBubbleColor = ColorUtils.blendARGB(
+                    mIncomingBubbleColor, Color.WHITE, BUBBLE_LIGHTEN_AMOUNT);
+        }
         mIncomingErrorBubbleColor =
                 resources.getColor(R.color.message_error_bubble_color_incoming, theme);
         mIncomingAudioButtonColor =
