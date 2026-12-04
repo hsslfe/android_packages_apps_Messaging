@@ -17,13 +17,10 @@
 package com.android.messaging.ui;
 
 import android.content.Context;
-import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 
 import androidx.core.content.res.ResourcesCompat;
-import androidx.core.graphics.ColorUtils;
 
 import com.android.messaging.Factory;
 import com.android.messaging.R;
@@ -103,15 +100,6 @@ public class ConversationDrawables {
         // Theme-qualified tonal resources keep the wallpaper-derived hue intact.
         mOutgoingBubbleColor = resources.getColor(R.color.message_bubble_color_outgoing, theme);
         mIncomingBubbleColor = resources.getColor(R.color.expressive_incoming_bubble, theme);
-        if ((resources.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES) {
-            // Simulate a 20% translucent accent against a coordinated Monet backing,
-            // then dim it by 10%. Precompose into an opaque color, not a transparent
-            // drawable or a blur layer, to keep scrolling and text contrast stable.
-            mOutgoingBubbleColor = ColorUtils.blendARGB(
-                    ColorUtils.blendARGB(mOutgoingBubbleColor, mIncomingBubbleColor, .20f),
-                    Color.BLACK, .10f);
-        }
         mIncomingErrorBubbleColor =
                 resources.getColor(R.color.message_error_bubble_color_incoming, theme);
         mIncomingAudioButtonColor =
