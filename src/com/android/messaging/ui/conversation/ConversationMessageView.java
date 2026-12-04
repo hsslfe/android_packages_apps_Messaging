@@ -97,6 +97,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
     private TextView mMessageTextView;
     private boolean mMessageTextHasLinks;
     private boolean mMessageHasYouTubeLink;
+    private TextView mTimestampTextView;
     private TextView mStatusTextView;
     private TextView mTitleTextView;
     private TextView mMmsInfoTextView;
@@ -142,6 +143,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
         mMessageTextView.setOnClickListener(this);
         IgnoreLinkLongClickHelper.ignoreLinkLongClick(mMessageTextView, this);
 
+        mTimestampTextView = findViewById(R.id.message_timestamp);
         mStatusTextView = findViewById(R.id.message_status);
         mTitleTextView = findViewById(R.id.message_title);
         mMmsInfoTextView = findViewById(R.id.mms_info);
@@ -369,9 +371,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             case MessageData.BUGLE_STATUS_OUTGOING_DELIVERED:
             case MessageData.BUGLE_STATUS_INCOMING_COMPLETE:
             default:
-                if (!mData.getCanClusterWithNextMessage()) {
-                    statusText = mData.getFormattedReceivedTimeStamp();
-                }
+                // The timestamp is bound independently of the message status.
                 break;
         }
 
@@ -413,6 +413,17 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             statusText = getResources().getString(statusResId);
         }
 
+        // Show the actual time on every row, including clustered and failed messages.
+        // Keep the date for older messages and honor the system's 12/24-hour setting.
+        final long timestamp = mData.getReceivedTimeStamp();
+        int timestampFlags = DateUtils.FORMAT_SHOW_TIME;
+        if (!DateUtils.isToday(timestamp)) {
+            timestampFlags |= DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH;
+        }
+        final String timestampText = DateUtils.formatDateTime(getContext(), timestamp,
+                timestampFlags);
+        mTimestampTextView.setText(timestampText);
+
         // We set the text even if the view will be GONE for accessibility
         mStatusTextView.setText(statusText);
         final boolean statusVisible = !TextUtils.isEmpty(statusText);
@@ -449,8 +460,8 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             mSimNameView.setVisibility(GONE);
         }
 
-        final boolean metadataVisible = senderNameVisible || statusVisible
-                || deliveredBadgeVisible || simNameVisible;
+        final boolean metadataVisible = !TextUtils.isEmpty(timestampText)
+                || senderNameVisible || statusVisible || deliveredBadgeVisible || simNameVisible;
         mMessageMetadataView.setVisibility(metadataVisible ? View.VISIBLE : View.GONE);
 
         final boolean messageTextAndOrInfoVisible = titleVisible || subjectVisible
@@ -813,6 +824,9 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             description.append(mMmsInfoTextView.getText());
         }
 
+        description.append(separator);
+        description.append(mTimestampTextView.getText());
+
         if (mStatusTextView.getVisibility() == View.VISIBLE) {
             description.append(separator);
             description.append(mStatusTextView.getText());
@@ -972,6 +986,20 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             subjectLabelColorResId = R.color.expressive_message_unbubbled_text;
         }
         mStatusTextView.setTextColor(getResources().getColor(timestampColorResId, theme));
+
+        // Time uses a neutral readable color; sending errors retain their status color.
+        final int clockColorResId;
+        if (mData.hasAttachments() && !shouldShowMessageTextBubble()) {
+            clockColorResId = R.color.expressive_message_unbubbled_text;
+        } else if (isSelected()) {
+            clockColorResId = R.color.expressive_message_selected_secondary;
+        } else if (mData.getIsIncoming() && mData.hasIncomingErrorStatus()) {
+            clockColorResId = R.color.message_info_text_incoming_download_failed;
+        } else {
+            clockColorResId = mData.getIsIncoming() ? R.color.timestamp_text_incoming
+                    : R.color.timestamp_text_outgoing;
+        }
+        mTimestampTextView.setTextColor(getResources().getColor(clockColorResId, theme));
 
         mSubjectLabel.setTextColor(getResources().getColor(subjectLabelColorResId, theme));
         mSenderNameTextView.setTextColor(getResources().getColor(timestampColorResId, theme));
