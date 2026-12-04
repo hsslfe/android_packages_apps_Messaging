@@ -17,7 +17,9 @@
 package com.android.messaging.ui;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 
 import androidx.core.content.res.ResourcesCompat;
@@ -99,6 +101,14 @@ public class ConversationDrawables {
                 R.drawable.fastscroll_preview_right, theme);
         // Theme-qualified tonal resources keep the wallpaper-derived hue intact.
         mOutgoingBubbleColor = resources.getColor(R.color.message_bubble_color_outgoing, theme);
+        if ((resources.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES) {
+            // Dim the original illustration accent by 15%, preserving an opaque fill.
+            mOutgoingBubbleColor = Color.rgb(
+                    Math.round(Color.red(mOutgoingBubbleColor) * .85f),
+                    Math.round(Color.green(mOutgoingBubbleColor) * .85f),
+                    Math.round(Color.blue(mOutgoingBubbleColor) * .85f));
+        }
         mIncomingBubbleColor = resources.getColor(R.color.expressive_incoming_bubble, theme);
         mIncomingErrorBubbleColor =
                 resources.getColor(R.color.message_error_bubble_color_incoming, theme);
