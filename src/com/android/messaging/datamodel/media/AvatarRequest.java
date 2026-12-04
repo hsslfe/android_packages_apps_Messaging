@@ -20,6 +20,7 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
@@ -131,8 +132,6 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
     }
 
     private Bitmap renderLetterTile(final String name, final int width, final int height) {
-        final float halfWidth = width / 2;
-        final float halfHeight = height / 2;
         final int minOfWidthAndHeight = Math.min(width, height);
         final Bitmap bitmap = getBitmapPool().createOrReuseBitmap(width, height,
                 mContext.getResources().getColor(R.color.expressive_avatar_initial));
@@ -145,15 +144,68 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
         paint.setTextSize(letterToTileRatio * minOfWidthAndHeight);
 
         final String firstCharString = name.substring(0, 1).toUpperCase();
-        final Rect textBound = new Rect();
-        paint.getTextBounds(firstCharString, 0, 1, textBound);
-
         final Canvas canvas = new Canvas(bitmap);
-        final float xOffset = halfWidth - textBound.centerX();
-        final float yOffset = halfHeight - textBound.centerY();
-        canvas.drawText(firstCharString, xOffset, yOffset, paint);
+        drawOpticallyCenteredInitial(canvas, firstCharString, paint, width, height);
 
         return bitmap;
+    }
+
+    /**
+     * Center the actual ink mass, not the advance width, baseline or bounding-box midpoint.
+     * This runs only when generating an avatar on the media worker; the result is cached
+     * by the existing avatar image cache.
+     */
+    private static void drawOpticallyCenteredInitial(final Canvas canvas, final String text,
+            final Paint paint, final int width, final int height) {
+        final Rect bounds = new Rect();
+        paint.getTextBounds(text, 0, text.length(), bounds);
+        float centerX = bounds.exactCenterX();
+        float centerY = bounds.exactCenterY();
+
+        if (!bounds.isEmpty()) {
+            // A small guard around the glyph includes the antialiased edge pixels.
+            final int pad = 2;
+            final int maskWidth = bounds.width() + 2 * pad;
+            final int maskHeight = bounds.height() + 2 * pad;
+            // Bound the transient allocation, including for unusually large avatar requests.
+            if ((long) maskWidth * maskHeight <= 262144L) {
+                final Bitmap mask = Bitmap.createBitmap(maskWidth, maskHeight,
+                        Bitmap.Config.ARGB_8888);
+                try {
+                    final Canvas maskCanvas = new Canvas(mask);
+                    final Paint maskPaint = new Paint(paint);
+                    maskPaint.setColor(Color.WHITE);
+                    maskPaint.setAlpha(255);
+                    final float originX = pad - bounds.left;
+                    final float originY = pad - bounds.top;
+                    maskCanvas.drawText(text, originX, originY, maskPaint);
+
+                    final int[] row = new int[maskWidth];
+                    long totalAlpha = 0;
+                    double weightedX = 0;
+                    double weightedY = 0;
+                    for (int y = 0; y < maskHeight; y++) {
+                        mask.getPixels(row, 0, maskWidth, 0, y, maskWidth, 1);
+                        for (int x = 0; x < maskWidth; x++) {
+                            final int alpha = Color.alpha(row[x]);
+                            totalAlpha += alpha;
+                            weightedX += (x + .5) * alpha;
+                            weightedY += (y + .5) * alpha;
+                        }
+                    }
+                    if (totalAlpha > 0) {
+                        centerX = (float) (weightedX / totalAlpha - originX);
+                        centerY = (float) (weightedY / totalAlpha - originY);
+                    }
+                } finally {
+                    mask.recycle();
+                }
+            }
+        }
+
+        // Use the same font, size and foreground as before, changing only the baseline
+        // position. Fractional coordinates also handle odd-sized avatar bitmaps.
+        canvas.drawText(text, width / 2f - centerX, height / 2f - centerY, paint);
     }
 
     @Override
