@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A slightly deeper tone of the same wallpaper-derived accent. -->
+<!-- Soft primary Monet tint for sent messages in light mode. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@android:color/system_accent2_100" android:lStar="86"/>
+    <item android:color="@android:color/system_accent1_100" android:lStar="88"/>
 </selector>

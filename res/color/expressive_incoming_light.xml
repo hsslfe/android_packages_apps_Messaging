@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The matching low-chroma Monet surface, not an unrelated accent hue. -->
+<!-- Coordinated, muted secondary Monet tint for received messages in light mode. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@android:color/system_neutral2_100" android:lStar="86"/>
+    <item android:color="@android:color/system_accent2_100" android:lStar="84"/>
 </selector>

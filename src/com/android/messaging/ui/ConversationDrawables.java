@@ -17,13 +17,10 @@
 package com.android.messaging.ui;
 
 import android.content.Context;
-import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 
 import androidx.core.content.res.ResourcesCompat;
-import androidx.core.graphics.ColorUtils;
 
 import com.android.messaging.Factory;
 import com.android.messaging.R;
@@ -35,7 +32,6 @@ import com.android.messaging.util.ImageUtils;
  */
 public class ConversationDrawables {
     private static ConversationDrawables sInstance;
-    private static final float BUBBLE_LIGHTEN_AMOUNT = 0.20f;
 
     // Cache the color filtered bubble drawables so that we don't need to create a
     // new one for each ConversationMessageView.
@@ -101,16 +97,9 @@ public class ConversationDrawables {
                 R.drawable.fastscroll_preview_left, theme);
         mFastScrollPreviewDrawableRight = ResourcesCompat.getDrawable(resources,
                 R.drawable.fastscroll_preview_right, theme);
-        // Preserve the approved light palette; soften normal bubbles only at night.
+        // Theme-qualified tonal resources keep the wallpaper-derived hue intact.
         mOutgoingBubbleColor = resources.getColor(R.color.message_bubble_color_outgoing, theme);
         mIncomingBubbleColor = resources.getColor(R.color.expressive_incoming_bubble, theme);
-        if ((resources.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES) {
-            mOutgoingBubbleColor = ColorUtils.blendARGB(
-                    mOutgoingBubbleColor, Color.WHITE, BUBBLE_LIGHTEN_AMOUNT);
-            mIncomingBubbleColor = ColorUtils.blendARGB(
-                    mIncomingBubbleColor, Color.WHITE, BUBBLE_LIGHTEN_AMOUNT);
-        }
         mIncomingErrorBubbleColor =
                 resources.getColor(R.color.message_error_bubble_color_incoming, theme);
         mIncomingAudioButtonColor =
