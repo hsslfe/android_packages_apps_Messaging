@@ -170,7 +170,7 @@
     <color name="expressive_message_unbubbled_error">#B3261E</color>
     <color name="expressive_avatar_default">@color/expressive_art_container</color>
     <color name="expressive_avatar_initial">@color/expressive_art_container</color>
-    <color name="expressive_avatar_initial_text">@android:color/black</color>
+    <color name="expressive_avatar_initial_text">@android:color/white</color>
     <color name="expressive_composer_send_surface">@color/message_bubble_color_outgoing</color>
     <color name="expressive_composer_send_icon">@android:color/system_accent2_900</color>
 </resources>
