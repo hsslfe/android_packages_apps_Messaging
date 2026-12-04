@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:forceDarkAllowed="false"
+    android:paddingStart="20dp" android:paddingEnd="20dp"
+    android:paddingTop="4dp" android:paddingBottom="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/expressive_intro_line_one" android:textColor="@color/expressive_heading"
+                android:fontFamily="sans-serif-medium" android:textSize="26sp"
+                android:accessibilityHeading="true" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/expressive_intro_line_two" android:textColor="@color/lineage_accent"
+                android:fontFamily="sans-serif-medium" android:textSize="24sp" />
+        </LinearLayout>
+        <ImageView android:id="@+id/expressive_intro_art"
+            android:layout_width="84dp" android:layout_height="84dp"
+            android:layout_marginStart="12dp" android:importantForAccessibility="no"
+            android:contentDescription="@null" android:src="@drawable/expressive_message_illustration" />
+
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:text="@string/expressive_intro_summary"
+        android:textColor="@color/expressive_secondary" android:textSize="14sp" />
+    <TextView android:id="@+id/expressive_search_pill"
+        android:layout_width="match_parent" android:layout_height="52dp"
+        android:layout_marginTop="12dp" android:gravity="center_vertical"
+        android:paddingStart="18dp" android:paddingEnd="18dp"
+        android:drawableStart="@drawable/expressive_search" android:drawablePadding="16dp"
+        android:text="@string/expressive_search_hint" android:textSize="16sp"
+        android:textColor="@color/expressive_secondary" android:background="@drawable/expressive_card"
+        android:clickable="true" android:focusable="true"/>
+</LinearLayout>

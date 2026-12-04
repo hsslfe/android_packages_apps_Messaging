@@ -17,8 +17,9 @@
 package com.android.messaging.ui;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.content.res.TypedArray;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 
 import androidx.core.content.res.ResourcesCompat;
@@ -49,11 +50,11 @@ public class ConversationDrawables {
     private Drawable mFastScrollPreviewDrawableRight;
     private final Context mContext;
     private int mOutgoingBubbleColor;
+    private int mIncomingBubbleColor;
     private int mIncomingErrorBubbleColor;
     private int mIncomingAudioButtonColor;
     private int mSelectedBubbleColor;
     private int mThemeColor;
-    private TypedArray mColors;
 
     public static ConversationDrawables get() {
         if (sInstance == null) {
@@ -98,14 +99,23 @@ public class ConversationDrawables {
                 R.drawable.fastscroll_preview_left, theme);
         mFastScrollPreviewDrawableRight = ResourcesCompat.getDrawable(resources,
                 R.drawable.fastscroll_preview_right, theme);
+        // Theme-qualified tonal resources keep the wallpaper-derived hue intact.
         mOutgoingBubbleColor = resources.getColor(R.color.message_bubble_color_outgoing, theme);
+        if ((resources.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES) {
+            // Dim the original illustration accent by 10%, preserving an opaque fill.
+            mOutgoingBubbleColor = Color.rgb(
+                    Math.round(Color.red(mOutgoingBubbleColor) * .90f),
+                    Math.round(Color.green(mOutgoingBubbleColor) * .90f),
+                    Math.round(Color.blue(mOutgoingBubbleColor) * .90f));
+        }
+        mIncomingBubbleColor = resources.getColor(R.color.expressive_incoming_bubble, theme);
         mIncomingErrorBubbleColor =
                 resources.getColor(R.color.message_error_bubble_color_incoming, theme);
         mIncomingAudioButtonColor =
                 resources.getColor(R.color.message_audio_button_color_incoming, theme);
         mSelectedBubbleColor = resources.getColor(R.color.message_bubble_color_selected, theme);
         mThemeColor = resources.getColor(R.color.primary_color, theme);
-        mColors = resources.obtainTypedArray(R.array.letter_tile_colors);
     }
 
     public Drawable getBubbleDrawable(final boolean selected, final boolean incoming,
@@ -124,13 +134,9 @@ public class ConversationDrawables {
             if (isError) {
                 color = mIncomingErrorBubbleColor;
             } else {
-                if (identifier != null &&
-                        mContext.getResources().getBoolean(R.bool.contact_colors)) {
-                    int idcolor = Math.abs(identifier.hashCode()) % mColors.length();
-                    color = mColors.getColor(idcolor, mThemeColor);
-                } else {
-                    color = mThemeColor;
-                }
+                // All received bubbles share the current Monet surface.
+                // Per-contact avatar colors must not override message contrast.
+                color = mIncomingBubbleColor;
             }
         } else {
             color = mOutgoingBubbleColor;
@@ -140,7 +146,9 @@ public class ConversationDrawables {
     }
 
     private int getAudioButtonColor(final boolean incoming) {
-        return incoming ? mIncomingAudioButtonColor : mThemeColor;
+        return incoming ? mIncomingAudioButtonColor
+                : mContext.getResources().getColor(R.color.message_text_color_outgoing,
+                        mContext.getTheme());
     }
 
     public Drawable getPlayButtonDrawable(final boolean incoming) {

@@ -238,6 +238,10 @@ public abstract class AbstractConversationListActivity extends BugleActionBarAct
             final MultiSelectActionModeCallback multiSelectActionMode =
                     (MultiSelectActionModeCallback) getActionModeCallback();
             multiSelectActionMode.toggleSelect(listData, conversationListItemData);
+            if (isInConversationListSelectMode() && getActionMode() != null) {
+                getActionMode().setTitle(String.valueOf(multiSelectActionMode.getSelectedCount()));
+                invalidateActionBar();
+            }
             mConversationListFragment.updateUi();
         } else {
             final String conversationId = conversationListItemData.getConversationId();

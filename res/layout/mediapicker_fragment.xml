@@ -18,7 +18,9 @@
 <com.android.messaging.ui.mediapicker.MediaPickerPanel
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:background="@drawable/expressive_attachment_panel"
+    android:forceDarkAllowed="false">
 
     <com.android.messaging.ui.PagingAwareViewPager
         android:id="@+id/mediapicker_view_pager"
@@ -28,7 +30,11 @@
     <LinearLayout
         android:id="@+id/mediapicker_tabstrip"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="64dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         android:orientation="horizontal"
         android:gravity="center" />
 </com.android.messaging.ui.mediapicker.MediaPickerPanel>

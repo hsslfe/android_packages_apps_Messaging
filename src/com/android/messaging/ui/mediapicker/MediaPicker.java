@@ -211,7 +211,7 @@ public class MediaPicker extends Fragment implements DraftMessageSubscriptionDat
                 false);
         mMediaPickerPanel.setMediaPicker(this);
         mTabStrip = mMediaPickerPanel.findViewById(R.id.mediapicker_tabstrip);
-        mTabStrip.setBackgroundColor(mThemeColor);
+        mTabStrip.setBackgroundColor(mTabStrip.getContext().getColor(R.color.window_background));
         for (final MediaChooser chooser : mChoosers) {
             chooser.onCreateTabButton(inflater, mTabStrip);
             final ImageButton tabButton = chooser.getTabButton();
@@ -292,7 +292,7 @@ public class MediaPicker extends Fragment implements DraftMessageSubscriptionDat
     public void setConversationThemeColor(final int themeColor) {
         mThemeColor = themeColor;
         if (mTabStrip != null) {
-            mTabStrip.setBackgroundColor(mThemeColor);
+            mTabStrip.setBackgroundColor(mTabStrip.getContext().getColor(R.color.window_background));
         }
 
         for (final MediaChooser chooser : mEnabledChoosers) {

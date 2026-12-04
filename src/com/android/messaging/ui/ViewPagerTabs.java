@@ -51,6 +51,7 @@ public class ViewPagerTabs extends HorizontalScrollView implements ViewPager.OnP
 
     ViewPager mPager;
     private final ViewPagerTabStrip mTabStrip;
+    private boolean mExpressiveTabs;
 
     /**
      * Linearlayout that will contain the TextViews serving as tabs. This is the only child
@@ -138,6 +139,18 @@ public class ViewPagerTabs extends HorizontalScrollView implements ViewPager.OnP
         });
     }
 
+    public void setExpressiveTabs(boolean enabled) {
+        mExpressiveTabs = enabled;
+        mTabStrip.setExpressiveTabs(enabled);
+        if (enabled) {
+            setFillViewport(false);
+            setHorizontalScrollBarEnabled(false);
+            final int horizontal = Math.round(16 * getResources().getDisplayMetrics().density);
+            setPaddingRelative(horizontal, 0, horizontal, 0);
+            setBackgroundColor(getContext().getColor(R.color.window_background));
+        }
+    }
+
     public void setViewPager(ViewPager viewPager) {
         mPager = viewPager;
         addTabs(mPager.getAdapter());
@@ -155,7 +168,8 @@ public class ViewPagerTabs extends HorizontalScrollView implements ViewPager.OnP
     private void addTab(CharSequence tabTitle, final int position) {
         final TextView textView = new TextView(getContext());
         textView.setText(tabTitle);
-        textView.setBackgroundResource(R.drawable.contact_picker_tab_background_selector);
+        textView.setBackgroundResource(mExpressiveTabs ? R.drawable.expressive_picker_tab
+                : R.drawable.contact_picker_tab_background_selector);
         textView.setGravity(Gravity.CENTER);
         textView.setOnClickListener(v -> mPager.setCurrentItem(getRtlPosition(position)));
 
@@ -169,10 +183,25 @@ public class ViewPagerTabs extends HorizontalScrollView implements ViewPager.OnP
         if (mTextColor != null) {
             textView.setTextColor(mTextColor);
         }
-        textView.setAllCaps(mTextAllCaps);
-        textView.setPadding(mSidePadding, 0, mSidePadding, 0);
-        mTabStrip.addView(textView, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT,
-                LayoutParams.MATCH_PARENT, 1));
+        textView.setAllCaps(!mExpressiveTabs && mTextAllCaps);
+        if (mExpressiveTabs) {
+            final float density = getResources().getDisplayMetrics().density;
+            final int horizontal = Math.round(18 * density);
+            textView.setTextSize(14);
+            textView.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+            textView.setTextColor(getResources().getColorStateList(
+                    R.color.expressive_picker_tab_text, getContext().getTheme()));
+            textView.setPadding(horizontal, 0, horizontal, 0);
+            final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LayoutParams.WRAP_CONTENT, Math.round(40 * density));
+            params.gravity = Gravity.CENTER_VERTICAL;
+            params.setMarginEnd(Math.round(8 * density));
+            mTabStrip.addView(textView, params);
+        } else {
+            textView.setPadding(mSidePadding, 0, mSidePadding, 0);
+            mTabStrip.addView(textView, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT,
+                    LayoutParams.MATCH_PARENT, 1));
+        }
         // Default to the first child being selected
         if (position == 0) {
             mPrevSelected = 0;

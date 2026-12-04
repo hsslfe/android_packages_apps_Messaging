@@ -40,7 +40,7 @@
         <View
             android:id="@+id/top_margin"
             android:layout_width="match_parent"
-            android:layout_height="16dp" />
+            android:layout_height="8dp" />
 
         <include layout="@layout/attachment_preview"
             android:id="@+id/attachment_draft_view"
@@ -113,6 +113,10 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical"
                         android:src="@drawable/ic_attachment_dark"
+                        android:tint="@color/expressive_heading"
+                        android:background="@drawable/expressive_compose_attach"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="6dp"
                         android:minHeight="48dp"
                         android:minWidth="48dp"
                         android:paddingTop="@dimen/compose_message_attachment_padding_topBottom"
@@ -121,12 +125,15 @@
 
                     <com.android.messaging.ui.PlainTextEditText
                         android:id="@+id/compose_message_text"
+                        android:forceDarkAllowed="false"
+                        android:textColorHint="@color/expressive_secondary"
                         style="@style/ConversationComposeSendText"
                         android:layout_height="wrap_content"
                         android:layout_width="0dp"
                         android:layout_weight="1"
                         android:layout_gravity="center"
-                        android:background="@drawable/msg_bubble_input_rounded"
+                        android:background="@drawable/expressive_compose_input"
+                        android:textColor="@color/expressive_heading"
                         android:hint="@string/compose_message_view_hint_text"
                         android:imeOptions="actionSend|flagNoEnterAction|flagNoExtractUi" />
 
@@ -165,7 +172,8 @@
                         android:layout_width="@dimen/conversation_message_contact_icon_size"
                         android:layout_height="@dimen/conversation_message_contact_icon_size"
                         android:src="@drawable/ic_send_light"
-                        android:background="@drawable/send_arrow_background"
+                        android:background="@drawable/expressive_compose_send"
+                        android:tint="@color/expressive_composer_send_icon"
                         android:contentDescription="@string/sendButtonContentDescription"
                         android:visibility="gone" />
                 </FrameLayout>

@@ -144,6 +144,10 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
         final View view = inflater.inflate(R.layout.contact_picker_fragment, container, false);
         mRecipientTextView = (ContactRecipientAutoCompleteView)
                 view.findViewById(R.id.recipient_text_view);
+        mRecipientTextView.setBackgroundResource(R.drawable.expressive_compose_input);
+        mRecipientTextView.setDropDownBackgroundResource(R.drawable.expressive_recipient_popup);
+        mRecipientTextView.setTextColor(requireActivity().getColor(R.color.expressive_heading));
+        mRecipientTextView.setHintTextColor(requireActivity().getColor(R.color.expressive_secondary));
         mRecipientTextView.setThreshold(0);
         mRecipientTextView.setDropDownAnchor(R.id.compose_contact_divider);
 
@@ -173,20 +177,29 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
                 mAllContactsListViewHolder };
 
         mCustomHeaderViewPager = view.findViewById(R.id.contact_pager);
+        mCustomHeaderViewPager.setExpressiveTabs(true);
         mCustomHeaderViewPager.setViewHolders(viewHolders);
-        mCustomHeaderViewPager.setViewPagerTabHeight(CustomHeaderViewPager.DEFAULT_TAB_STRIP_SIZE);
+        mCustomHeaderViewPager.setViewPagerTabHeight(Math.round(52 * getResources().getDisplayMetrics().density));
         mCustomHeaderViewPager.setBackgroundColor(getResources()
-                .getColor(R.color.contact_picker_background, requireActivity().getTheme()));
+                .getColor(R.color.window_background, requireActivity().getTheme()));
 
         // The view pager defaults to the frequent contacts page.
         mCustomHeaderViewPager.setCurrentItem(0);
 
         mToolbar = view.findViewById(R.id.toolbar);
-        mToolbar.setNavigationIcon(R.drawable.ic_arrow_back_light);
+        mToolbar.setNavigationIcon(R.drawable.expressive_back);
         mToolbar.setNavigationContentDescription(R.string.back);
         mToolbar.setNavigationOnClickListener(v -> mHost.onBackButtonPressed());
 
         mToolbar.inflateMenu(R.menu.compose_menu);
+        final int foreground = requireActivity().getColor(R.color.expressive_heading);
+        for (int i = 0; i < mToolbar.getMenu().size(); i++) {
+            final MenuItem item = mToolbar.getMenu().getItem(i);
+            if (item.getIcon() != null) {
+                item.setIcon(item.getIcon().mutate());
+                item.getIcon().setTint(foreground);
+            }
+        }
         mToolbar.setOnMenuItemClickListener(this);
 
         mComposeDivider = view.findViewById(R.id.compose_contact_divider);
@@ -330,6 +343,11 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
                     R.id.action_add_more_participants);
             final MenuItem confirmParticipantsItem = menu.findItem(
                     R.id.action_confirm_participants);
+            final boolean chipsOnly = mContactPickingMode == MODE_CHIPS_ONLY;
+            mRootView.setBackgroundColor(chipsOnly ? android.graphics.Color.TRANSPARENT
+                    : mRootView.getContext().getColor(R.color.window_background));
+            mCustomHeaderViewPager.animate().cancel();
+            mCustomHeaderViewPager.setAlpha(1f);
             switch (mContactPickingMode) {
                 case MODE_PICK_INITIAL_CONTACT:
                     addMoreParticipantsItem.setVisible(false);
@@ -341,21 +359,8 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
                     break;
 
                 case MODE_CHIPS_ONLY:
-                    if (animate) {
-                        if (mPendingExplodeView == null) {
-                            // The user didn't click on any contact item, so use the toolbar as
-                            // the view to "explode."
-                            mPendingExplodeView = mToolbar;
-                        }
-                        startExplodeTransitionForContactLists(false /* show */);
-
-                        ViewGroupItemVerticalExplodeAnimation.startAnimationForView(
-                                mCustomHeaderViewPager, mPendingExplodeView, mRootView,
-                                true /* snapshotView */, UiUtils.COMPOSE_TRANSITION_DURATION);
-                        showHideContactPagerWithAnimation(false /* show */);
-                    } else {
-                        mCustomHeaderViewPager.setVisibility(View.GONE);
-                    }
+                    mCustomHeaderViewPager.setVisibility(View.GONE);
+                    mPendingExplodeView = null;
 
                     addMoreParticipantsItem.setVisible(true);
                     confirmParticipantsItem.setVisible(false);
@@ -546,9 +551,12 @@ public class ContactPickerFragment extends Fragment implements ContactPickerData
         // Hide the action bar for contact picker mode. The custom ToolBar containing chips UI
         // etc. will take the spot of the action bar.
         actionBar.hide();
-        UiUtils.setStatusBarColor(getActivity(),
-                getResources().getColor(R.color.compose_notification_bar_background,
-                        getActivity().getTheme()));
+        UiUtils.setStatusBarColor(getActivity(), requireActivity().getColor(R.color.window_background));
+        final View decor = requireActivity().getWindow().getDecorView();
+        final int flags = decor.getSystemUiVisibility();
+        decor.setSystemUiVisibility(getResources().getBoolean(R.bool.expressive_light_status_bar)
+                ? flags | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                : flags & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
     }
 
     private GetOrCreateConversationActionMonitor mMonitor;

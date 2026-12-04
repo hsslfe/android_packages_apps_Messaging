@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="expressive_intro_line_one">Stay in touch</string>
+    <string name="expressive_intro_line_two">with your people.</string>
+    <string name="expressive_intro_summary">Every conversation, all in one place.</string>
+    <string name="expressive_search_hint">Search conversations</string>
+    <string name="expressive_search_no_results">No conversations found</string>
+    <string name="expressive_open_menu">Open navigation menu</string>
+    <string name="expressive_close_search">Close search</string>
+    <string name="expressive_clear_search">Clear search</string>
+</resources>

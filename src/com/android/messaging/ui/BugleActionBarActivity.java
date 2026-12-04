@@ -71,8 +71,29 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
         mLastScreenHeight = getResources().getDisplayMetrics().heightPixels;
         LogUtil.v(LogUtil.BUGLE_TAG, this.getLocalClassName() + ".onCreate");
 
-        getWindow().setStatusBarColor(getResources().getColor(R.color.action_bar_background_color,
-                getTheme()));
+        final int surface = getColor(R.color.window_background);
+        getWindow().setStatusBarColor(surface);
+        getWindow().setNavigationBarColor(surface);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            getWindow().setStatusBarContrastEnforced(false);
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+        final boolean light = getResources().getBoolean(R.bool.expressive_light_status_bar);
+        // Install the decor before PhoneWindow accesses its insets controller.
+        final View decor = getWindow().getDecorView();
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            final android.view.WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                final int flags = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                controller.setSystemBarsAppearance(light ? flags : 0, flags);
+            }
+        } else {
+            final int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                    | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            decor.setSystemUiVisibility((decor.getSystemUiVisibility() & ~flags)
+                    | (light ? flags : 0));
+        }
     }
 
     @Override
@@ -165,11 +186,23 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
         return mImeOpen;
     }
 
+    private void tintContextualMenu(final Menu menu) {
+        final int color = getColor(R.color.expressive_heading);
+        for (int i = 0; i < menu.size(); i++) {
+            final MenuItem item = menu.getItem(i);
+            if (item.getIcon() != null) {
+                androidx.core.view.MenuItemCompat.setIconTintList(item,
+                        android.content.res.ColorStateList.valueOf(color));
+            }
+        }
+    }
+
     @Override
     public boolean onCreateOptionsMenu(final Menu menu) {
         mActionBarMenu = menu;
         if (mActionMode != null &&
                 mActionMode.getCallback().onCreateActionMode(mActionMode, menu)) {
+            tintContextualMenu(menu);
             return true;
         }
         return false;
@@ -180,6 +213,7 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
         mActionBarMenu = menu;
         if (mActionMode != null &&
                 mActionMode.getCallback().onPrepareActionMode(mActionMode, menu)) {
+            tintContextualMenu(menu);
             return true;
         }
         return super.onPrepareOptionsMenu(menu);
@@ -260,6 +294,7 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
         private CharSequence mTitle;
         private CharSequence mSubtitle;
         private View mCustomView;
+        private android.graphics.drawable.Drawable mOriginalOverflow;
         private final Callback mCallback;
 
         public CustomActionMode(final Callback callback) {
@@ -298,6 +333,11 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
 
         @Override
         public void finish() {
+            final androidx.appcompat.widget.Toolbar toolbar =
+                    findViewById(androidx.appcompat.R.id.action_bar);
+            if (toolbar != null && mOriginalOverflow != null) {
+                toolbar.setOverflowIcon(mOriginalOverflow);
+            }
             mActionMode = null;
             mCallback.onDestroyActionMode(this);
             supportInvalidateOptionsMenu();
@@ -335,12 +375,32 @@ public class BugleActionBarActivity extends AppCompatActivity implements ImeUtil
 
         public void updateActionBar(final ActionBar actionBar) {
             actionBar.setDisplayOptions(ActionBar.DISPLAY_HOME_AS_UP);
-            actionBar.setDisplayShowTitleEnabled(false);
+            if (!android.text.TextUtils.isEmpty(mTitle)) {
+                final android.text.SpannableString title = new android.text.SpannableString(mTitle);
+                title.setSpan(new android.text.style.ForegroundColorSpan(
+                        getColor(R.color.expressive_heading)), 0, title.length(),
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                actionBar.setTitle(title);
+            }
+            actionBar.setDisplayShowTitleEnabled(!android.text.TextUtils.isEmpty(mTitle));
             actionBar.setDisplayShowCustomEnabled(false);
-            mActionMode.getCallback().onPrepareActionMode(mActionMode, mActionBarMenu);
+            if (mActionBarMenu != null) {
+                mCallback.onPrepareActionMode(this, mActionBarMenu);
+                tintContextualMenu(mActionBarMenu);
+            }
             actionBar.setBackgroundDrawable(new ColorDrawable(
-                    getResources().getColor(R.color.contextual_action_bar_background_color)));
-            actionBar.setHomeAsUpIndicator(R.drawable.ic_cancel_small_light);
+                    getColor(R.color.expressive_surface)));
+            actionBar.setHomeAsUpIndicator(R.drawable.expressive_close);
+            final androidx.appcompat.widget.Toolbar toolbar =
+                    findViewById(androidx.appcompat.R.id.action_bar);
+            if (toolbar != null && mOriginalOverflow == null && toolbar.getOverflowIcon() != null
+                    && toolbar.getOverflowIcon().getConstantState() != null) {
+                mOriginalOverflow = toolbar.getOverflowIcon();
+                final android.graphics.drawable.Drawable icon = mOriginalOverflow.getConstantState()
+                        .newDrawable(getResources()).mutate();
+                icon.setTint(getColor(R.color.expressive_heading));
+                toolbar.setOverflowIcon(icon);
+            }
             actionBar.show();
         }
     }

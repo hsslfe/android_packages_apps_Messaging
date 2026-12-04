@@ -20,6 +20,8 @@ package com.android.messaging.datamodel.media;
 import android.content.Context;
 import android.net.Uri;
 
+import com.android.messaging.Factory;
+import com.android.messaging.R;
 import com.android.messaging.util.Assert;
 import com.android.messaging.util.AvatarUriUtil;
 import com.android.messaging.util.ImageUtils;
@@ -45,6 +47,19 @@ public class AvatarRequestDescriptor extends UriImageRequestDescriptor {
                 ImageUtils.DEFAULT_CIRCLE_STROKE_COLOR /* circleStrokeColor */);
         Assert.isTrue(uri == null || UriUtil.isLocalResourceUri(uri) ||
                 AvatarUriUtil.isAvatarUri(uri));
+    }
+
+    @Override
+    public String getKey() {
+        final String key = super.getKey();
+        if (key == null || Factory.get() == null) return key;
+        final android.content.res.Resources resources =
+                Factory.get().getApplicationContext().getResources();
+        return key + KEY_PART_DELIMITER
+                + resources.getColor(R.color.expressive_avatar_default)
+                + KEY_PART_DELIMITER + resources.getColor(R.color.expressive_avatar_initial)
+                + KEY_PART_DELIMITER + resources.getColor(R.color.expressive_avatar_initial_text)
+                + KEY_PART_DELIMITER + "optical_x_bounds_y_v2";
     }
 
     @Override

@@ -81,6 +81,9 @@ public class ConversationMessageData {
     private boolean mCanClusterWithPreviousMessage;
     private boolean mCanClusterWithNextMessage;
 
+    // Avatar runs follow the conversation participants, independently of timestamp grouping.
+    private boolean mShowSenderAvatar;
+
     public ConversationMessageData() {
     }
 
@@ -123,9 +126,11 @@ public class ConversationMessageData {
 
         if (!cursor.isFirst() && cursor.moveToPrevious()) {
             mCanClusterWithPreviousMessage = canClusterWithMessage(cursor);
+            mShowSenderAvatar = !isSameAvatarSender(cursor);
             cursor.moveToNext();
         } else {
             mCanClusterWithPreviousMessage = false;
+            mShowSenderAvatar = true;
         }
         if (!cursor.isLast() && cursor.moveToNext()) {
             mCanClusterWithNextMessage = canClusterWithMessage(cursor);
@@ -133,6 +138,23 @@ public class ConversationMessageData {
         } else {
             mCanClusterWithNextMessage = false;
         }
+    }
+
+    /**
+     * Consecutive outgoing messages belong to the local sender, even across SIM or
+     * timestamp changes. Incoming messages belong to their individual participant,
+     * so another sender in a group conversation starts a new avatar run.
+     */
+    private boolean isSameAvatarSender(final Cursor cursor) {
+        final boolean otherIsIncoming = cursor.getInt(INDEX_STATUS)
+                >= MessageData.BUGLE_STATUS_FIRST_INCOMING;
+        return getIsIncoming() == otherIsIncoming
+                && (!otherIsIncoming || TextUtils.equals(getParticipantId(),
+                        cursor.getString(INDEX_PARTICIPANT_ID)));
+    }
+
+    public boolean shouldShowSenderAvatar() {
+        return mShowSenderAvatar;
     }
 
     private boolean canClusterWithMessage(final Cursor cursor) {

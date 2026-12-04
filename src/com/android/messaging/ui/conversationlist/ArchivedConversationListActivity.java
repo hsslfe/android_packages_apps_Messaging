@@ -28,26 +28,40 @@ public class ArchivedConversationListActivity extends AbstractConversationListAc
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
+        setTheme(R.style.ExpressiveMessagingHomeTheme);
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(getColor(R.color.window_background));
 
-        mConversationListFragment =
-                ConversationListFragment.createArchivedConversationListFragment();
-        getSupportFragmentManager()
-                .beginTransaction()
-                .add(android.R.id.content, mConversationListFragment)
-                .commit();
+        mConversationListFragment = (ConversationListFragment) getSupportFragmentManager()
+                .findFragmentById(android.R.id.content);
+        if (mConversationListFragment == null) {
+            mConversationListFragment =
+                    ConversationListFragment.createArchivedConversationListFragment();
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .add(android.R.id.content, mConversationListFragment)
+                    .commit();
+        }
         invalidateActionBar();
     }
 
     protected void updateActionBar(ActionBar actionBar) {
+        super.updateActionBar(actionBar);
         actionBar.setTitle(getString(R.string.archived_activity_title));
+        actionBar.setDisplayShowHomeEnabled(false);
         actionBar.setDisplayShowTitleEnabled(true);
         actionBar.setDisplayHomeAsUpEnabled(true);
-        actionBar.setBackgroundDrawable(new ColorDrawable(
-                getResources().getColor(
-                        R.color.archived_conversation_action_bar_background_color_dark)));
+        actionBar.setHomeAsUpIndicator(R.drawable.expressive_back);
+        actionBar.setHomeActionContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description);
+        actionBar.setBackgroundDrawable(new ColorDrawable(getColor(R.color.window_background)));
+        final androidx.appcompat.widget.Toolbar toolbar =
+                findViewById(androidx.appcompat.R.id.action_bar);
+        if (toolbar != null) {
+            toolbar.setContentInsetsRelative(0, toolbar.getContentInsetEnd());
+            toolbar.setContentInsetStartWithNavigation(0);
+            toolbar.setTitleMarginStart(0);
+        }
         actionBar.show();
-        super.updateActionBar(actionBar);
     }
 
     @Override

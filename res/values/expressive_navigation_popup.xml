@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <style name="ExpressiveNavigationPopupTheme" parent="">
+        <item name="popupMenuStyle">@style/ExpressiveNavigationPopupStyle</item>
+    </style>
+    <style name="ExpressiveNavigationPopupStyle" parent="Widget.AppCompat.PopupMenu">
+        <item name="android:popupBackground">@drawable/expressive_navigation_popup</item>
+    </style>
+    <color name="expressive_navigation_popup_surface">#FFFFFF</color>
+</resources>

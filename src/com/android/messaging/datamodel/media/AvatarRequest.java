@@ -18,9 +18,9 @@ package com.android.messaging.datamodel.media;
 
 import android.content.Context;
 import android.content.res.Resources;
-import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
@@ -44,13 +44,15 @@ import java.util.List;
 
 public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
     private static final float SCALING_FACTOR = 1.33f;
-
-    private final TypedArray mColors;
+    private static final int[] AVATAR_TONES = {
+            R.color.expressive_avatar_tone_light,
+            R.color.expressive_avatar_tone_medium,
+            R.color.expressive_avatar_tone_deep
+    };
 
     public AvatarRequest(final Context context,
             final AvatarRequestDescriptor descriptor) {
         super(context, descriptor);
-        mColors = mContext.getResources().obtainTypedArray(R.array.letter_tile_colors);
     }
 
     @Override
@@ -109,19 +111,31 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
             }
 
             avatarType = AvatarUriUtil.getAvatarType(generatedUri);
+            final int background = pickAvatarColor(generatedUri.isHierarchical()
+                    ? AvatarUriUtil.getIdentifier(generatedUri) : null);
             if (AvatarUriUtil.TYPE_LETTER_TILE_URI.equals(avatarType)) {
                 final String name = AvatarUriUtil.getName(generatedUri);
-                bitmap = renderLetterTile(name, width, height);
+                bitmap = renderLetterTile(name, width, height, background);
             } else {
-                bitmap = renderDefaultAvatar(width, height);
+                bitmap = renderDefaultAvatar(width, height, background);
             }
         }
         return new DecodedImageResource(getKey(), bitmap, orientation);
     }
 
-    private Bitmap renderDefaultAvatar(final int width, final int height) {
-        final Bitmap bitmap = getBitmapPool().createOrReuseBitmap(width, height,
-                getBackgroundColor(AvatarUriUtil.getIdentifier(mDescriptor.uri)));
+    private int pickAvatarColor(final String identifier) {
+        final Resources resources = mContext.getResources();
+        if (TextUtils.isEmpty(identifier)) {
+            return resources.getColor(R.color.expressive_avatar_default);
+        }
+        // Use the same stable identifier-based tonal selection as Contacts.
+        final int tone = (int) (Math.abs((long) identifier.hashCode()) % AVATAR_TONES.length);
+        return resources.getColor(AVATAR_TONES[tone]);
+    }
+
+    private Bitmap renderDefaultAvatar(final int width, final int height,
+            final int background) {
+        final Bitmap bitmap = getBitmapPool().createOrReuseBitmap(width, height, background);
         final Canvas canvas = new Canvas(bitmap);
         final VectorDrawable defaultPerson = (VectorDrawable) ResourcesCompat.getDrawable(
                 mContext.getResources(), R.drawable.ic_person_light, mContext.getTheme());
@@ -135,40 +149,78 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
         return bitmap;
     }
 
-    private Bitmap renderLetterTile(final String name, final int width, final int height) {
-        final float halfWidth = width / 2;
-        final float halfHeight = height / 2;
+    private Bitmap renderLetterTile(final String name, final int width, final int height,
+            final int background) {
         final int minOfWidthAndHeight = Math.min(width, height);
-        final Bitmap bitmap = getBitmapPool().createOrReuseBitmap(width, height,
-                getBackgroundColor(AvatarUriUtil.getIdentifier(mDescriptor.uri)));
+        final Bitmap bitmap = getBitmapPool().createOrReuseBitmap(width, height, background);
         final Resources resources = mContext.getResources();
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        paint.setColor(resources.getColor(R.color.letter_tile_font_color));
+        // Keep generated initials readable on their Monet background.
+        paint.setColor(resources.getColor(R.color.expressive_avatar_initial_text));
         final float letterToTileRatio = resources.getFraction(R.dimen.letter_to_tile_ratio, 1, 1);
         paint.setTextSize(letterToTileRatio * minOfWidthAndHeight);
 
         final String firstCharString = name.substring(0, 1).toUpperCase();
-        final Rect textBound = new Rect();
-        paint.getTextBounds(firstCharString, 0, 1, textBound);
-
         final Canvas canvas = new Canvas(bitmap);
-        final float xOffset = halfWidth - textBound.centerX();
-        final float yOffset = halfHeight - textBound.centerY();
-        canvas.drawText(firstCharString, xOffset, yOffset, paint);
+        drawOpticallyCenteredInitial(canvas, firstCharString, paint, width, height);
 
         return bitmap;
     }
 
-    private int getBackgroundColor(final String identifier) {
-        if (!TextUtils.isEmpty(identifier) &&
-                mContext.getResources().getBoolean(R.bool.contact_colors)) {
-            int idcolor = Math.abs(identifier.hashCode()) % mColors.length();
-            return mColors.getColor(idcolor,
-                     mContext.getResources().getColor(R.color.primary_color));
-        } else {
-            return mContext.getResources().getColor(R.color.primary_color);
+    /**
+     * Balance the horizontal ink mass while centering the vertical glyph bounds.
+     * This runs only when generating an avatar on the media worker; the result is cached
+     * by the existing avatar image cache.
+     */
+    private static void drawOpticallyCenteredInitial(final Canvas canvas, final String text,
+            final Paint paint, final int width, final int height) {
+        final Rect bounds = new Rect();
+        paint.getTextBounds(text, 0, text.length(), bounds);
+        float centerX = bounds.exactCenterX();
+        final float centerY = bounds.exactCenterY();
+
+        if (!bounds.isEmpty()) {
+            // A small guard around the glyph includes the antialiased edge pixels.
+            final int pad = 2;
+            final int maskWidth = bounds.width() + 2 * pad;
+            final int maskHeight = bounds.height() + 2 * pad;
+            // Bound the transient allocation, including for unusually large avatar requests.
+            if ((long) maskWidth * maskHeight <= 262144L) {
+                final Bitmap mask = Bitmap.createBitmap(maskWidth, maskHeight,
+                        Bitmap.Config.ARGB_8888);
+                try {
+                    final Canvas maskCanvas = new Canvas(mask);
+                    final Paint maskPaint = new Paint(paint);
+                    maskPaint.setColor(Color.WHITE);
+                    maskPaint.setAlpha(255);
+                    final float originX = pad - bounds.left;
+                    final float originY = pad - bounds.top;
+                    maskCanvas.drawText(text, originX, originY, maskPaint);
+
+                    final int[] row = new int[maskWidth];
+                    long totalAlpha = 0;
+                    double weightedX = 0;
+                    for (int y = 0; y < maskHeight; y++) {
+                        mask.getPixels(row, 0, maskWidth, 0, y, maskWidth, 1);
+                        for (int x = 0; x < maskWidth; x++) {
+                            final int alpha = Color.alpha(row[x]);
+                            totalAlpha += alpha;
+                            weightedX += (x + .5) * alpha;
+                        }
+                    }
+                    if (totalAlpha > 0) {
+                        centerX = (float) (weightedX / totalAlpha - originX);
+                    }
+                } finally {
+                    mask.recycle();
+                }
+            }
         }
+
+        // Use the same font, size and foreground as before, changing only the baseline
+        // position. Fractional coordinates also handle odd-sized avatar bitmaps.
+        canvas.drawText(text, width / 2f - centerX, height / 2f - centerY, paint);
     }
 
     @Override

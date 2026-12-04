@@ -70,7 +70,7 @@ import java.util.List;
  */
 public class ConversationListItemView extends FrameLayout implements OnClickListener,
         OnLongClickListener, OnLayoutChangeListener {
-    static final int UNREAD_SNIPPET_LINE_COUNT = 3;
+    static final int UNREAD_SNIPPET_LINE_COUNT = 1;
     static final int NO_UNREAD_SNIPPET_LINE_COUNT = 1;
     private int mListItemReadColor;
     private int mListItemUnreadColor;
@@ -234,20 +234,20 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
     }
 
     private void setSubject() {
-        final String subjectText = mData.getShowDraft() ?
-                mData.getDraftSubject() :
-                    MmsUtils.cleanseMmsSubject(getContext().getResources(), mData.getSubject());
-        if (!TextUtils.isEmpty(subjectText)) {
-            final String subjectPrepend = getResources().getString(R.string.subject_label);
-            mSubjectTextView.setText(TextUtils.concat(subjectPrepend, subjectText));
-            mSubjectTextView.setVisibility(VISIBLE);
-        } else {
-            mSubjectTextView.setVisibility(GONE);
-        }
+        // Keep the same row structure for MMS and ordinary messages.
+        mSubjectTextView.setVisibility(GONE);
     }
 
     private void setSnippet() {
-        mSnippetTextView.setText(getSnippetText());
+        final String subject = mData.getShowDraft() ? mData.getDraftSubject()
+                : MmsUtils.cleanseMmsSubject(getContext().getResources(), mData.getSubject());
+        final String snippet = getSnippetText();
+        if (TextUtils.isEmpty(subject)) {
+            mSnippetTextView.setText(snippet);
+        } else {
+            mSnippetTextView.setText(TextUtils.isEmpty(snippet) ? subject
+                    : TextUtils.concat(subject, " · ", snippet));
+        }
     }
 
     // Resource Ids of content descriptions prefixes for different message status.
@@ -374,27 +374,29 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         final Resources resources = getContext().getResources();
 
         int color;
-        final int maxLines;
         final Typeface typeface;
         final int typefaceStyle = mData.getShowDraft() ? Typeface.ITALIC : Typeface.NORMAL;
-        final String snippetText = getSnippetText();
-
         if (mData.getIsRead() || mData.getShowDraft()) {
-            maxLines = TextUtils.isEmpty(snippetText) ? 0 : NO_UNREAD_SNIPPET_LINE_COUNT;
             color = mListItemReadColor;
             typeface = mListItemReadTypeface;
         } else {
-            maxLines = TextUtils.isEmpty(snippetText) ? 0 : UNREAD_SNIPPET_LINE_COUNT;
             color = mListItemUnreadColor;
             typeface = mListItemUnreadTypeface;
         }
 
-        mSnippetTextView.setMaxLines(maxLines);
+        mSnippetTextView.setLines(1);
         mSnippetTextView.setTextColor(color);
         mSnippetTextView.setTypeface(typeface, typefaceStyle);
         mSubjectTextView.setTextColor(color);
         mSubjectTextView.setTypeface(typeface, typefaceStyle);
 
+        final boolean isSelected = mHostInterface.isConversationSelected(mData.getConversationId());
+        final View unreadIndicator = findViewById(R.id.expressive_unread_indicator);
+        final TextView unreadCount = findViewById(R.id.expressive_unread_count);
+        final int count = mData.getUnreadCount();
+        unreadIndicator.setVisibility(!mData.getIsRead() && !isSelected ? VISIBLE : GONE);
+        unreadCount.setVisibility(count > 0 ? VISIBLE : GONE);
+        unreadCount.setText(count > 99 ? "99+" : String.valueOf(count));
         setSnippet();
         setConversationName();
         setSubject();
@@ -435,9 +437,12 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
             }
         }
 
-        final boolean isSelected = mHostInterface.isConversationSelected(mData.getConversationId());
         setSelected(isSelected);
-        Uri iconUri = null;
+        mSwipeableContent.setBackgroundResource(isSelected
+                ? R.drawable.expressive_selected_conversation_card
+                : !mData.getIsRead() ? R.drawable.expressive_unread_card
+                : R.drawable.expressive_card);
+        Uri iconUri = com.android.messaging.util.AvatarUriUtil.DEFAULT_BACKGROUND_AVATAR;
         int contactIconVisibility = GONE;
         int checkmarkVisiblity = GONE;
         int failStatusVisiblity = GONE;
@@ -451,7 +456,7 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
                 failStatusVisiblity = VISIBLE;
             }
         }
-        if (mData.getIcon() != null) {
+        if (!TextUtils.isEmpty(mData.getIcon())) {
             iconUri = Uri.parse(mData.getIcon());
         }
         mContactIconView.setImageResourceUri(iconUri, mData.getParticipantContactId(),
@@ -502,6 +507,9 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
         mAudioAttachmentView.setOnLongClickListener(this);
         mAudioAttachmentView.setVisibility(audioPreviewVisiblity);
 
+        final int swipeIconColor = getContext().getColor(R.color.expressive_art_icon);
+        mCrossSwipeArchiveLeftImageView.setColorFilter(swipeIconColor);
+        mCrossSwipeArchiveRightImageView.setColorFilter(swipeIconColor);
         Drawable archiveDrawable = ResourcesCompat.getDrawable(
                 getResources(), R.drawable.ic_archive_small_dark, getContext().getTheme());
         if (PrefsUtils.isSwipeRightToDeleteEnabled()) {
@@ -529,7 +537,6 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
             mCrossSwipeArchiveLeftImageView.setVisibility(GONE);
             mCrossSwipeArchiveRightImageView.setVisibility(GONE);
 
-            mSwipeableContainer.setBackgroundColor(Color.TRANSPARENT);
         } else {
             mCrossSwipeBackground.setVisibility(View.VISIBLE);
             if (translationX > 0) {
@@ -539,7 +546,6 @@ public class ConversationListItemView extends FrameLayout implements OnClickList
                 mCrossSwipeArchiveLeftImageView.setVisibility(GONE);
                 mCrossSwipeArchiveRightImageView.setVisibility(VISIBLE);
             }
-            mSwipeableContainer.setBackgroundResource(R.drawable.swipe_shadow_drag);
         }
     }
 

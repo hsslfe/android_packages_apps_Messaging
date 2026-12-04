@@ -22,7 +22,9 @@ import android.content.res.TypedArray;
 import android.net.Uri;
 import android.text.TextUtils;
 import android.util.AttributeSet;
-import android.view.MotionEvent;
+import com.android.messaging.datamodel.media.ImageRequestDescriptor;
+import com.android.messaging.datamodel.media.ImageResource;
+import com.android.messaging.datamodel.media.MediaRequest;
 
 import com.android.messaging.R;
 import com.android.messaging.datamodel.data.ParticipantData;
@@ -43,7 +45,6 @@ public class ContactIconView extends AsyncImageView {
     private static final int SMALL_ICON_SIZE_ID = 2;
 
     protected final int mIconSize;
-    private final int mColorPressedId;
 
     private long mContactId;
     private String mContactLookupKey;
@@ -76,21 +77,45 @@ public class ContactIconView extends AsyncImageView {
                 mIconSize = 0;
                 Assert.fail("Unsupported ContactIconView icon size attribute");
         }
-        mColorPressedId = resources.getColor(R.color.contact_avatar_pressed_color,
-                context.getTheme());
-
         setImage(null);
         a.recycle();
     }
 
     @Override
-    public boolean onTouchEvent(MotionEvent event) {
-        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-            setColorFilter(mColorPressedId);
-        } else {
-            clearColorFilter();
+    public void setImageResourceId(final ImageRequestDescriptor descriptor) {
+        // A recycled avatar must never inherit a previous touch tint or fade.
+        clearColorFilter();
+        animate().cancel();
+        setAlpha(1f);
+        super.setImageResourceId(descriptor);
+        if (descriptor != null && mImageResource == null) {
+            setImageResource(R.drawable.expressive_avatar_fallback);
         }
-        return super.onTouchEvent(event);
+    }
+
+    @Override
+    protected void setImage(final ImageResource resource, final boolean isCached) {
+        clearColorFilter();
+        super.setImage(resource, isCached);
+        // Avatars are small, cached images: show the completed image immediately.
+        animate().cancel();
+        setAlpha(1f);
+    }
+
+    @Override
+    public void onMediaResourceLoadError(final MediaRequest<ImageResource> request,
+            final Exception exception) {
+        super.onMediaResourceLoadError(request, exception);
+        clearColorFilter();
+        setImageResource(R.drawable.expressive_avatar_fallback);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        clearColorFilter();
+        animate().cancel();
+        setAlpha(1f);
     }
 
     /**

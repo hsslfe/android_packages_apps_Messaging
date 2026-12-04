@@ -100,6 +100,14 @@ public class ContactDropdownLayouter extends DropdownChipLayouter {
         Assert.isTrue(itemView instanceof ContactListItemView);
         final ContactListItemView contactListItemView = (ContactListItemView) itemView;
         contactListItemView.setImageClickHandlerDisabled(true);
+        contactListItemView.setForceDarkAllowed(false);
+        contactListItemView.setBackgroundResource(R.drawable.expressive_picker_contact_card);
+        ((android.widget.TextView) itemView.findViewById(R.id.contact_name))
+                .setTextColor(itemView.getContext().getColor(R.color.expressive_heading));
+        ((android.widget.TextView) itemView.findViewById(R.id.contact_details))
+                .setTextColor(itemView.getContext().getColor(R.color.expressive_secondary));
+        ((android.widget.TextView) itemView.findViewById(R.id.contact_detail_type))
+                .setTextColor(itemView.getContext().getColor(R.color.expressive_secondary));
         boolean isWorkContact = ContactUtil.isEnterpriseContactId(entry.getContactId());
         contactListItemView.bind(entry, styledResults[0], styledResults[1],
                 mClivHostInterface, (type == AdapterType.SINGLE_RECIPIENT), isWorkContact);

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="36dp" android:height="36dp" android:viewportWidth="128" android:viewportHeight="128">
+    <path android:fillColor="@color/expressive_highlight" android:pathData="M64,0 A64,64 0,1 1,63.99,0 Z"/>
+    <path android:fillColor="@color/lineage_accent" android:pathData="M37,43 Q37,38 42,38 L86,38 Q91,38 91,43 L91,74 Q91,79 86,79 L58,79 L42,92 L42,79 Q37,79 37,74 Z"/>
+    <path android:fillColor="@color/expressive_highlight" android:pathData="M46,48 L82,48 L82,53 L46,53 Z M46,58 L82,58 L82,63 L46,63 Z M46,68 L69,68 L69,73 L46,73 Z"/>
+</vector>
