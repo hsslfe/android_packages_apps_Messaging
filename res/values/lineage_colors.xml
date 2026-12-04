@@ -35,5 +35,5 @@
     <color name="expressive_art_container">@android:color/system_accent1_100</color>
     <color name="expressive_art_icon">@android:color/system_accent1_800</color>
     <bool name="expressive_light_status_bar">true</bool>
-    <color name="expressive_incoming_bubble">@android:color/system_accent2_700</color>
+    <color name="expressive_incoming_bubble">@color/expressive_incoming_light</color>
 </resources>

@@ -887,12 +887,12 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
         int timestampColorResId;
         int subjectLabelColorResId;
         if (isSelected()) {
-            messageColorResId = R.color.message_text_color_incoming;
-            statusColorResId = R.color.message_action_status_text;
-            infoColorResId = R.color.message_action_info_text;
+            messageColorResId = R.color.expressive_message_selected_text;
+            statusColorResId = R.color.expressive_message_selected_text;
+            infoColorResId = R.color.expressive_message_selected_secondary;
             if (shouldShowMessageTextBubble()) {
-                timestampColorResId = R.color.message_action_timestamp_text;
-                subjectLabelColorResId = R.color.message_action_timestamp_text;
+                timestampColorResId = R.color.expressive_message_selected_secondary;
+                subjectLabelColorResId = R.color.expressive_message_selected_secondary;
             } else {
                 // If there's no text, the timestamp will be shown below the attachments,
                 // against the conversation view background.
@@ -952,7 +952,11 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
         final Resources.Theme theme = getContext().getTheme();
         final int messageColor = getResources().getColor(messageColorResId, theme);
         mMessageTextView.setTextColor(messageColor);
-        mMessageTextView.setLinkTextColor(messageColor);
+        final int linkColorResId = isSelected() || mData.hasIncomingErrorStatus()
+                ? messageColorResId : mData.getIsIncoming()
+                        ? R.color.expressive_message_link_incoming
+                        : R.color.expressive_message_link_outgoing;
+        mMessageTextView.setLinkTextColor(getResources().getColor(linkColorResId, theme));
         mSubjectText.setTextColor(messageColor);
         if (statusColorResId >= 0) {
             mTitleTextView.setTextColor(getResources().getColor(statusColorResId, theme));
@@ -960,9 +964,12 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
         if (infoColorResId >= 0) {
             mMmsInfoTextView.setTextColor(getResources().getColor(infoColorResId, theme));
         }
-        if (timestampColorResId == R.color.timestamp_text_incoming &&
-                mData.hasAttachments() && !shouldShowMessageTextBubble()) {
-            timestampColorResId = R.color.timestamp_text_outgoing;
+        if (mData.hasAttachments() && !shouldShowMessageTextBubble()) {
+            // Attachment-only metadata is drawn on the conversation background.
+            timestampColorResId = timestampColorResId == R.color.message_failed_timestamp_text
+                    ? R.color.expressive_message_unbubbled_error
+                    : R.color.expressive_message_unbubbled_text;
+            subjectLabelColorResId = R.color.expressive_message_unbubbled_text;
         }
         mStatusTextView.setTextColor(getResources().getColor(timestampColorResId, theme));
 
@@ -1098,8 +1105,8 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             final int nameTextColorRes;
             final int detailsTextColorRes;
             if (isSelected()) {
-                nameTextColorRes = R.color.message_text_color_incoming;
-                detailsTextColorRes = R.color.message_text_color_incoming;
+                nameTextColorRes = R.color.expressive_message_selected_text;
+                detailsTextColorRes = R.color.expressive_message_selected_secondary;
             } else {
                 nameTextColorRes = mData.getIsIncoming() ? R.color.message_text_color_incoming
                         : R.color.message_text_color_outgoing;

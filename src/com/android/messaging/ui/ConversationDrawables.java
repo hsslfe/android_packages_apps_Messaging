@@ -18,7 +18,6 @@ package com.android.messaging.ui;
 
 import android.content.Context;
 import android.content.res.Resources;
-import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
 
 import androidx.core.content.res.ResourcesCompat;
@@ -54,7 +53,6 @@ public class ConversationDrawables {
     private int mIncomingAudioButtonColor;
     private int mSelectedBubbleColor;
     private int mThemeColor;
-    private TypedArray mColors;
 
     public static ConversationDrawables get() {
         if (sInstance == null) {
@@ -107,7 +105,6 @@ public class ConversationDrawables {
                 resources.getColor(R.color.message_audio_button_color_incoming, theme);
         mSelectedBubbleColor = resources.getColor(R.color.message_bubble_color_selected, theme);
         mThemeColor = resources.getColor(R.color.primary_color, theme);
-        mColors = resources.obtainTypedArray(R.array.letter_tile_colors);
     }
 
     public Drawable getBubbleDrawable(final boolean selected, final boolean incoming,
@@ -126,13 +123,9 @@ public class ConversationDrawables {
             if (isError) {
                 color = mIncomingErrorBubbleColor;
             } else {
-                if (identifier != null &&
-                        mContext.getResources().getBoolean(R.bool.contact_colors)) {
-                    int idcolor = Math.abs(identifier.hashCode()) % mColors.length();
-                    color = mColors.getColor(idcolor, mIncomingBubbleColor);
-                } else {
-                    color = mIncomingBubbleColor;
-                }
+                // All received bubbles share the current Monet surface.
+                // Per-contact avatar colors must not override message contrast.
+                color = mIncomingBubbleColor;
             }
         } else {
             color = mOutgoingBubbleColor;
@@ -142,7 +135,9 @@ public class ConversationDrawables {
     }
 
     private int getAudioButtonColor(final boolean incoming) {
-        return incoming ? mIncomingAudioButtonColor : mThemeColor;
+        return incoming ? mIncomingAudioButtonColor
+                : mContext.getResources().getColor(R.color.message_text_color_outgoing,
+                        mContext.getTheme());
     }
 
     public Drawable getPlayButtonDrawable(final boolean incoming) {

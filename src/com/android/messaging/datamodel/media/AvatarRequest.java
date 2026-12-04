@@ -18,7 +18,6 @@ package com.android.messaging.datamodel.media;
 
 import android.content.Context;
 import android.content.res.Resources;
-import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -26,7 +25,6 @@ import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.VectorDrawable;
 import android.net.Uri;
-import android.text.TextUtils;
 
 import androidx.core.content.res.ResourcesCompat;
 import androidx.exifinterface.media.ExifInterface;
@@ -118,7 +116,7 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
 
     private Bitmap renderDefaultAvatar(final int width, final int height) {
         final Bitmap bitmap = getBitmapPool().createOrReuseBitmap(width, height,
-                getBackgroundColor(AvatarUriUtil.getIdentifier(mDescriptor.uri)));
+                mContext.getResources().getColor(R.color.expressive_avatar_default));
         final Canvas canvas = new Canvas(bitmap);
         final VectorDrawable defaultPerson = (VectorDrawable) ResourcesCompat.getDrawable(
                 mContext.getResources(), R.drawable.ic_person_light, mContext.getTheme());
@@ -137,11 +135,12 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
         final float halfHeight = height / 2;
         final int minOfWidthAndHeight = Math.min(width, height);
         final Bitmap bitmap = getBitmapPool().createOrReuseBitmap(width, height,
-                getBackgroundColor(AvatarUriUtil.getIdentifier(mDescriptor.uri)));
+                mContext.getResources().getColor(R.color.expressive_avatar_initial));
         final Resources resources = mContext.getResources();
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        paint.setColor(resources.getColor(R.color.letter_tile_font_color));
+        // Keep generated initials readable on their Monet background.
+        paint.setColor(resources.getColor(R.color.expressive_avatar_initial_text));
         final float letterToTileRatio = resources.getFraction(R.dimen.letter_to_tile_ratio, 1, 1);
         paint.setTextSize(letterToTileRatio * minOfWidthAndHeight);
 
@@ -155,27 +154,6 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
         canvas.drawText(firstCharString, xOffset, yOffset, paint);
 
         return bitmap;
-    }
-
-    private int getBackgroundColor(final String identifier) {
-        final Resources resources = mContext.getResources();
-        int color = resources.getColor(R.color.primary_color);
-        if (!TextUtils.isEmpty(identifier) && resources.getBoolean(R.bool.contact_colors)) {
-            final TypedArray colors = resources.obtainTypedArray(R.array.letter_tile_colors);
-            try {
-                if (colors.length() > 0) {
-                    final int index = (int) (Math.abs((long) identifier.hashCode()) % colors.length());
-                    color = colors.getColor(index, color);
-                }
-            } finally {
-                colors.recycle();
-            }
-        }
-        // Preserve Monet colors, but never accept a fully transparent or black tile.
-        if ((color >>> 24) == 0 || (color & 0x00ffffff) == 0) {
-            color = resources.getColor(R.color.expressive_art_container);
-        }
-        return color | 0xff000000;
     }
 
     @Override
