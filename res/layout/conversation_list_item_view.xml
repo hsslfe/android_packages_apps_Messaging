@@ -74,11 +74,10 @@
             android:padding="@dimen/conversation_list_item_view_padding"
             android:baselineAligned="false">
 
-            <!-- Contact avatar centered vertically in the conversation card. -->
+            <!-- Contact avatar on the left side of the view -->
             <FrameLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
                 android:background="@android:color/transparent">
                 <com.android.messaging.ui.ContactIconView
                     android:id="@+id/conversation_icon"

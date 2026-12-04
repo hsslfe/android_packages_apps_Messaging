@@ -57,7 +57,9 @@ public class AvatarRequestDescriptor extends UriImageRequestDescriptor {
                 Factory.get().getApplicationContext().getResources();
         return key + KEY_PART_DELIMITER
                 + resources.getColor(R.color.expressive_avatar_default)
-                + KEY_PART_DELIMITER + resources.getColor(R.color.expressive_avatar_initial);
+                + KEY_PART_DELIMITER + resources.getColor(R.color.expressive_avatar_initial)
+                + KEY_PART_DELIMITER + resources.getColor(R.color.expressive_avatar_initial_text)
+                + KEY_PART_DELIMITER + "glyph_bounds_v2";
     }
 
     @Override
