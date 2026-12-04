@@ -151,7 +151,7 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
     }
 
     /**
-     * Center the actual ink mass, not the advance width, baseline or bounding-box midpoint.
+     * Balance the horizontal ink mass while centering the vertical glyph bounds.
      * This runs only when generating an avatar on the media worker; the result is cached
      * by the existing avatar image cache.
      */
@@ -160,7 +160,7 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
         final Rect bounds = new Rect();
         paint.getTextBounds(text, 0, text.length(), bounds);
         float centerX = bounds.exactCenterX();
-        float centerY = bounds.exactCenterY();
+        final float centerY = bounds.exactCenterY();
 
         if (!bounds.isEmpty()) {
             // A small guard around the glyph includes the antialiased edge pixels.
@@ -183,19 +183,16 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
                     final int[] row = new int[maskWidth];
                     long totalAlpha = 0;
                     double weightedX = 0;
-                    double weightedY = 0;
                     for (int y = 0; y < maskHeight; y++) {
                         mask.getPixels(row, 0, maskWidth, 0, y, maskWidth, 1);
                         for (int x = 0; x < maskWidth; x++) {
                             final int alpha = Color.alpha(row[x]);
                             totalAlpha += alpha;
                             weightedX += (x + .5) * alpha;
-                            weightedY += (y + .5) * alpha;
                         }
                     }
                     if (totalAlpha > 0) {
                         centerX = (float) (weightedX / totalAlpha - originX);
-                        centerY = (float) (weightedY / totalAlpha - originY);
                     }
                 } finally {
                     mask.recycle();

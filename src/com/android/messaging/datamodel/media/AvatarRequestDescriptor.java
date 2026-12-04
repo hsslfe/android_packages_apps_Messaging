@@ -59,7 +59,7 @@ public class AvatarRequestDescriptor extends UriImageRequestDescriptor {
                 + resources.getColor(R.color.expressive_avatar_default)
                 + KEY_PART_DELIMITER + resources.getColor(R.color.expressive_avatar_initial)
                 + KEY_PART_DELIMITER + resources.getColor(R.color.expressive_avatar_initial_text)
-                + KEY_PART_DELIMITER + "optical_ink_center_v1";
+                + KEY_PART_DELIMITER + "optical_x_bounds_y_v2";
     }
 
     @Override
