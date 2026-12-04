@@ -103,11 +103,11 @@ public class ConversationDrawables {
         mOutgoingBubbleColor = resources.getColor(R.color.message_bubble_color_outgoing, theme);
         if ((resources.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES) {
-            // Dim the original illustration accent by 15%, preserving an opaque fill.
+            // Dim the original illustration accent by 10%, preserving an opaque fill.
             mOutgoingBubbleColor = Color.rgb(
-                    Math.round(Color.red(mOutgoingBubbleColor) * .85f),
-                    Math.round(Color.green(mOutgoingBubbleColor) * .85f),
-                    Math.round(Color.blue(mOutgoingBubbleColor) * .85f));
+                    Math.round(Color.red(mOutgoingBubbleColor) * .90f),
+                    Math.round(Color.green(mOutgoingBubbleColor) * .90f),
+                    Math.round(Color.blue(mOutgoingBubbleColor) * .90f));
         }
         mIncomingBubbleColor = resources.getColor(R.color.expressive_incoming_bubble, theme);
         mIncomingErrorBubbleColor =

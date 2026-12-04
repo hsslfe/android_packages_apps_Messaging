@@ -131,8 +131,8 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
     }
 
     private Bitmap renderLetterTile(final String name, final int width, final int height) {
-        final float halfWidth = width / 2;
-        final float halfHeight = height / 2;
+        final float halfWidth = width / 2f;
+        final float halfHeight = height / 2f;
         final int minOfWidthAndHeight = Math.min(width, height);
         final Bitmap bitmap = getBitmapPool().createOrReuseBitmap(width, height,
                 mContext.getResources().getColor(R.color.expressive_avatar_initial));
@@ -149,8 +149,9 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
         paint.getTextBounds(firstCharString, 0, 1, textBound);
 
         final Canvas canvas = new Canvas(bitmap);
-        final float xOffset = halfWidth - textBound.centerX();
-        final float yOffset = halfHeight - textBound.centerY();
+        // Preserve fractional glyph and bitmap centers, including odd-sized tiles.
+        final float xOffset = halfWidth - textBound.exactCenterX();
+        final float yOffset = halfHeight - textBound.exactCenterY();
         canvas.drawText(firstCharString, xOffset, yOffset, paint);
 
         return bitmap;
