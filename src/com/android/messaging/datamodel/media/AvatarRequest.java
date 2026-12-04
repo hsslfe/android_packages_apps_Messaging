@@ -21,9 +21,7 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.Rect;
-import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.VectorDrawable;
 import android.net.Uri;
@@ -122,8 +120,6 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
         final Canvas canvas = new Canvas(bitmap);
         final VectorDrawable defaultPerson = (VectorDrawable) ResourcesCompat.getDrawable(
                 mContext.getResources(), R.drawable.ic_person_light, mContext.getTheme());
-        defaultPerson.mutate().setTint(mContext.getResources().getColor(
-                R.color.expressive_avatar_initial_text));
         float dstWidth = Math.min(defaultPerson.getIntrinsicWidth() * SCALING_FACTOR, width);
         float dstHeight = Math.min(defaultPerson.getIntrinsicHeight() * SCALING_FACTOR, height);
 
@@ -135,8 +131,8 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
     }
 
     private Bitmap renderLetterTile(final String name, final int width, final int height) {
-        final float halfWidth = width / 2f;
-        final float halfHeight = height / 2f;
+        final float halfWidth = width / 2;
+        final float halfHeight = height / 2;
         final int minOfWidthAndHeight = Math.min(width, height);
         final Bitmap bitmap = getBitmapPool().createOrReuseBitmap(width, height,
                 mContext.getResources().getColor(R.color.expressive_avatar_initial));
@@ -149,28 +145,13 @@ public class AvatarRequest extends UriImageRequest<AvatarRequestDescriptor> {
         paint.setTextSize(letterToTileRatio * minOfWidthAndHeight);
 
         final String firstCharString = name.substring(0, 1).toUpperCase();
-        final Canvas canvas = new Canvas(bitmap);
+        final Rect textBound = new Rect();
+        paint.getTextBounds(firstCharString, 0, 1, textBound);
 
-        // Measure the visible outline, including asymmetric side bearings, and
-        // center it in the tile. No letter-specific or density-specific offsets.
-        final Path glyph = new Path();
-        paint.getTextPath(firstCharString, 0, firstCharString.length(), 0f, 0f, glyph);
-        final RectF glyphBounds = new RectF();
-        glyph.computeBounds(glyphBounds, true);
-        if (!glyph.isEmpty() && !glyphBounds.isEmpty()
-                && Character.isLetter(firstCharString.charAt(0))) {
-            canvas.save();
-            canvas.translate(halfWidth - glyphBounds.centerX(),
-                    halfHeight - glyphBounds.centerY());
-            canvas.drawPath(glyph, paint);
-            canvas.restore();
-        } else {
-            // Preserve normal text rendering for symbols or missing outlines.
-            final Rect textBounds = new Rect();
-            paint.getTextBounds(firstCharString, 0, firstCharString.length(), textBounds);
-            canvas.drawText(firstCharString, halfWidth - textBounds.exactCenterX(),
-                    halfHeight - textBounds.exactCenterY(), paint);
-        }
+        final Canvas canvas = new Canvas(bitmap);
+        final float xOffset = halfWidth - textBound.centerX();
+        final float yOffset = halfHeight - textBound.centerY();
+        canvas.drawText(firstCharString, xOffset, yOffset, paint);
 
         return bitmap;
     }
