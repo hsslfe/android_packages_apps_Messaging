@@ -274,7 +274,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
 
     /**
      * Returns whether we should show simplified visual style for the message view (i.e. hide the
-     * avatar and bubble arrow, reduce padding).
+     * bubble arrow and reduce padding). Avatar visibility is handled separately.
      */
     private boolean shouldShowSimplifiedVisualStyle() {
         return mData.getCanClusterWithPreviousMessage();
@@ -458,7 +458,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
         mMessageTextAndInfoView.setVisibility(
                 messageTextAndOrInfoVisible ? View.VISIBLE : View.GONE);
 
-        if (shouldShowSimplifiedVisualStyle()) {
+        if (!mData.shouldShowSenderAvatar()) {
             mContactIconView.setVisibility(View.GONE);
             mContactIconView.setImageResourceUri(null);
         } else {
