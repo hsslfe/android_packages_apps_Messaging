@@ -130,6 +130,8 @@
     <dimen name="group_mms_setting_text_size">14sp</dimen>
 
     <dimen name="conversation_bubble_width_snap">20dp</dimen>
+    <!-- Text content width before bubble padding; scales with accessibility fonts. -->
+    <dimen name="conversation_message_min_content_width">100sp</dimen>
 
     <!-- Widget -->
     <dimen name="widget_margin">8dp</dimen>

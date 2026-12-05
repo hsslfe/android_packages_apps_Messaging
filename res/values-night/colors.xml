@@ -14,7 +14,9 @@
     <color name="message_failed_timestamp_text">#59100D</color>
     <color name="message_text_color_incoming">@android:color/system_neutral1_50</color>
     <color name="timestamp_text_incoming">@android:color/system_neutral1_50</color>
-    <color name="expressive_message_link_incoming">@android:color/system_accent1_100</color>
+    <!-- Light cyan for dark incoming bubbles; deep blue for pale outgoing bubbles. -->
+    <color name="expressive_message_link_incoming">#8DD8FF</color>
+    <color name="expressive_message_link_outgoing">#103F95</color>
     <color name="expressive_message_unbubbled_error">#FFB4AB</color>
     <color name="expressive_composer_send_surface">@color/expressive_composer_send_dark</color>
 </resources>

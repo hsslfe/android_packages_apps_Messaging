@@ -655,6 +655,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
             // Linkify phone numbers, web urls, emails, and map addresses to allow users to
             // click on them and take the default intent.
             mMessageTextHasLinks = LinkifyHelper.addLinks(mMessageTextView);
+            LinkifyHelper.highlightVerificationCodes(mMessageTextView);
             mMessageTextView.setVisibility(View.VISIBLE);
         } else {
             mMessageTextView.setVisibility(View.GONE);
@@ -750,6 +751,15 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
         // Update the message text/info views
         mMessageTextAndInfoView.setBackground(textBackground);
         mMessageTextAndInfoView.setMinimumHeight(textMinHeight);
+        // Reserve a consistent, font-scaled content width for short messages. The
+        // bubble still measures its actual content and expands for longer text,
+        // localized timestamps and status labels. Reset the minimum on recycled
+        // attachment-only rows.
+        mMessageTextAndInfoView.setMinimumWidth(textBackground != null
+                && mData.hasText()
+                ? res.getDimensionPixelSize(R.dimen.conversation_message_min_content_width)
+                        + textLeftPadding + textRightPadding
+                : 0);
         final LinearLayout.LayoutParams textAndInfoLayoutParams =
                 (LinearLayout.LayoutParams) mMessageTextAndInfoView.getLayoutParams();
         textAndInfoLayoutParams.topMargin = textTopMargin;
@@ -922,7 +932,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
 
                 case MessageData.BUGLE_STATUS_OUTGOING_FAILED:
                 case MessageData.BUGLE_STATUS_OUTGOING_FAILED_EMERGENCY_NUMBER:
-                    timestampColorResId = R.color.message_failed_timestamp_text;
+                    timestampColorResId = R.color.expressive_message_send_failed;
                     subjectLabelColorResId = R.color.timestamp_text_outgoing;
                     break;
 
@@ -980,7 +990,7 @@ public class ConversationMessageView extends FrameLayout implements View.OnClick
         }
         if (mData.hasAttachments() && !shouldShowMessageTextBubble()) {
             // Attachment-only metadata is drawn on the conversation background.
-            timestampColorResId = timestampColorResId == R.color.message_failed_timestamp_text
+            timestampColorResId = timestampColorResId == R.color.expressive_message_send_failed
                     ? R.color.expressive_message_unbubbled_error
                     : R.color.expressive_message_unbubbled_text;
             subjectLabelColorResId = R.color.expressive_message_unbubbled_text;

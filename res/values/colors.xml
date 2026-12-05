@@ -162,8 +162,10 @@
     <color name="fastscroll_track_color">#1e000000</color>
     <color name="fastscroll_thumb_color">#42000000</color>
     <color name="fastscroll_preview_text_color">#ffffff</color>
-    <color name="expressive_message_link_incoming">@android:color/system_accent2_800</color>
-    <color name="expressive_message_link_outgoing">@android:color/system_accent2_900</color>
+    <!-- Distinct, readable accents on the pale conversation bubbles. -->
+    <color name="expressive_message_link_incoming">#174A9C</color>
+    <color name="expressive_message_link_outgoing">#174A9C</color>
+    <color name="expressive_message_send_failed">#A00000</color>
     <color name="expressive_message_selected_text">@android:color/system_neutral1_900</color>
     <color name="expressive_message_selected_secondary">@android:color/system_neutral2_800</color>
     <color name="expressive_message_unbubbled_text">@color/expressive_secondary</color>
