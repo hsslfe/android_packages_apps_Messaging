@@ -527,8 +527,6 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
                                 InsertNewMessageAction.getLastSentMessageTimestamp() &&
                         !data.getIsIncoming() &&
                         timeSinceSend < MESSAGE_ANIMATION_MAX_WAIT) {
-                    final ConversationMessageBubbleView messageBubble =
-                            view.findViewById(R.id.message_content);
                     final Rect startRect = UiUtils.getMeasuredBoundsOnScreen(mComposeMessageView);
                     final View composeBubbleView = mComposeMessageView.findViewById(
                             R.id.compose_message_text);
@@ -549,13 +547,10 @@ public class ConversationFragment extends Fragment implements ConversationDataLi
 
                     view.setAlpha(0);
                     mPopupTransitionAnimation = new PopupTransitionAnimation(startRect, view);
-                    mPopupTransitionAnimation.setOnStartCallback(() -> {
-                        final int startWidth = composeBubbleRect.width();
-                        attachmentView.onMessageAnimationStart();
-                        messageBubble.kickOffMorphAnimation(startWidth,
-                                messageBubble.findViewById(R.id.message_text_and_info)
-                                .getMeasuredWidth());
-                    });
+                    // Animate the already measured row visually; never reflow
+                    // its text or change its real width during the transition.
+                    mPopupTransitionAnimation.setOnStartCallback(
+                            attachmentView::onMessageAnimationStart);
                     mPopupTransitionAnimation.setOnStopCallback(() -> {
                         view.setAlpha(1);
                         dispatchAddFinished(holder);

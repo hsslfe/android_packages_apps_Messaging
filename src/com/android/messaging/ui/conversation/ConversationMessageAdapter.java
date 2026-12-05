@@ -70,7 +70,7 @@ public class ConversationMessageAdapter extends
             final ViewGroup parent, final int viewType) {
         final LayoutInflater layoutInflater = LayoutInflater.from(context);
         final ConversationMessageView conversationMessageView = (ConversationMessageView)
-                layoutInflater.inflate(R.layout.conversation_message_view, null);
+                layoutInflater.inflate(R.layout.conversation_message_view, parent, false);
         conversationMessageView.setHost(mHost);
         conversationMessageView.setImageViewDelayLoader(mImageViewDelayLoader);
         return new ConversationMessageViewHolder(conversationMessageView,
